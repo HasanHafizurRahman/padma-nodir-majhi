@@ -293,15 +293,66 @@ def build():
         scene += x
     save(music, shelf / 'music.wav')
 
-    # Build the unaccompanied Bhatiyali vocal-humming + organic musical ambience for the ASMR edition
-    # (zero musical instruments: bare voice, crickets/frogs, effort breaths, ghostly wind sighs, drips).
+    # Build the interactive whistle & river-bird call-and-response + soft hum shadow + living 3D soundscape
+    # for the ASMR edition (zero musical instruments; master scored mix above is completely untouched).
     from asmr_hum import build_asmr_layers
-    hum_asmr, org_amb = build_asmr_layers()
+    whistle_asmr, hum_asmr, org_amb = build_asmr_layers()
+    save(whistle_asmr, shelf / 'whistle_asmr.wav')
     save(hum_asmr, shelf / 'hum_asmr.wav')
-    # Gentle breathing duck so the continuous bare humming swells tenderly above calm water,
-    # pulls back softly beneath the storm/gasps/knocks, and flows unbroken through all 44 s.
-    duck = fade((0, .74), (8.5, .74), (11.5, .86), (25.5, .86), (29.0, .92), (31.2, .80), (35.5, .78), (41.0, .86), (44.0, .86))
-    asmr_mix = scene * duck + hum_asmr * 1.18 + org_amb * 1.05
+
+    # Emotional dynamic arc sculpted across all 10 story beats:
+    # warm & alive opening/fishing/release -> visceral storm & rogue wave ->
+    # dramatic drop into haunting empty-water hold -> tender silver moonlit duet -> stark knocks.
+    scene_env = fade(
+        (0.0, 1.56), (2.9, 1.50), (3.1, 1.42), (5.2, 1.46), (5.5, 1.42), (8.4, 1.40),
+        (9.2, 1.38), (11.2, 1.36), (16.0, 1.46), (25.5, 1.54), (26.2, 1.76), (30.88, 1.74),
+        (31.25, 0.42), (34.85, 0.38), (35.35, 0.56), (40.85, 0.52), (41.20, 1.12), (43.9, 1.00)
+    )
+    org_env = fade(
+        (0.0, 1.92), (5.2, 1.84), (8.4, 1.88), (10.5, 1.60), (16.0, 1.56), (26.0, 1.58),
+        (30.9, 1.24), (31.3, 0.62), (34.8, 0.58), (35.3, 1.18), (40.9, 1.12), (41.25, 0.56), (43.9, 0.52)
+    )
+    whistle_env = fade(
+        (0.0, 0.62), (3.0, 0.60), (5.4, 0.68), (8.4, 0.64), (10.5, 0.56), (16.0, 0.60),
+        (25.5, 0.54), (28.1, 0.52), (31.0, 0.54), (34.8, 0.54), (35.2, 0.66), (40.9, 0.62), (41.2, 0.46), (43.9, 0.46)
+    )
+    hum_env = fade(
+        (0.0, 0.88), (5.4, 0.96), (8.5, 0.72), (16.0, 0.78), (35.0, 0.82), (43.9, 0.68)
+    )
+    # Mono-safe binaural-style decorrelation strictly > 280 Hz for the river/wind/rain scene bed
+    # (pure antisymmetric early reflections add spacious 3D wrap with near-zero mono cancellation!)
+    sc_mono = 0.5 * (scene[0] + scene[1])
+    t_ir = grid(0.075)
+    ir_l = filt(rng.normal(size=t_ir.size), [280, 4600], 'bandpass') * np.exp(-t_ir / 0.022)
+    ir_r = filt(rng.normal(size=t_ir.size), [280, 4600], 'bandpass') * np.exp(-t_ir / 0.024)
+    ir_l /= max(np.linalg.norm(ir_l), 1e-8)
+    ir_r /= max(np.linalg.norm(ir_r), 1e-8)
+    sc_diff = 0.5 * (sig.oaconvolve(sc_mono, ir_l, mode='full')[:N] - sig.oaconvolve(sc_mono, ir_r, mode='full')[:N])
+    # Keep knocks (0.6-1.3 s & 41.4-43.4 s) razor-tight dead-center while wrapping water & storm wide!
+    knock_tight = 1.0 - 0.88 * win(.58, .66, 1.25, 1.38) - 0.88 * win(41.40, 41.50, 43.30, 43.45)
+    scene_asmr = scene.copy()
+    scene_asmr[0] += sc_diff * 0.30 * knock_tight
+    scene_asmr[1] -= sc_diff * 0.30 * knock_tight
+
+    asmr_mix = scene_asmr * scene_env + whistle_asmr * whistle_env + hum_asmr * hum_env + org_amb * org_env
+
+    # Cinema-grade silky-warm ASMR mastering EQ (music master untouched!):
+    # Warm sub & wooden hull anchor so the interactive whistle & bird echoes float inside a lush 3D night!
+    asmr_mix = filt(asmr_mix, 34, 'highpass')
+    asmr_mix = peak_eq(asmr_mix, 68, 0.90, +3.0)
+    asmr_mix = peak_eq(asmr_mix, 175, 0.90, +1.8)
+    asmr_mix = peak_eq(asmr_mix, 420, 0.78, +2.6)
+    asmr_mix = peak_eq(asmr_mix, 860, 0.80, -0.8)
+    asmr_mix = peak_eq(asmr_mix, 2450, 0.80, -0.4)
+    air_band = filt(asmr_mix, 4600, 'highpass')
+    asmr_mix = (asmr_mix + 0.65 * air_band).astype('f')
+
+    # Gentle mono-safe M/S stereo widening strictly above 280 Hz
+    mid = 0.5 * (asmr_mix[0] + asmr_mix[1])
+    side = 0.5 * (asmr_mix[0] - asmr_mix[1])
+    side_hi = filt(side, 280, 'highpass')
+    side_out = side + 0.24 * side_hi
+    asmr_mix = np.vstack([mid + side_out, mid - side_out]).astype('f')
 
     master(music, 'Two_Knocks_6C', -17.5)
     master(asmr_mix, 'ambience', -18.0)
