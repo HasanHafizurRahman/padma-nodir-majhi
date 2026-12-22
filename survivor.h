@@ -1,14 +1,17 @@
-// Phase 6A: Desperate rope grip, wave lift slip, disappearance at T=63.0 s (31.0 s screen),
-// followed by 4.00 full seconds of empty churning water in the exact same overhead shot.
+// Phase 6C+: Desperate wet-rope grip -> massive rogue wave (62.22-62.88 s) shoves the overturned
+// boat violently away, rips the line from his fingers, and pushes him underwater at T=63.0 s.
+// Followed by 4.00 full seconds of empty churning water in the exact same overhead shot.
 float strokeOut(float t){return S(61.06f,61.58f,t)*S(63.00f,62.38f,t);}
 float handOut(float t){return S(61.22f,61.56f,t)*S(62.98f,62.42f,t);}
-float ropeTension(float t){return S(61.48f,61.64f,t)*S(62.78f,62.54f,t);}
-float gripRelease(float t){return S(62.30f,62.82f,t);}
+float ropeTension(float t){return S(61.48f,61.64f,t)*S(62.46f,62.26f,t);}
+float gripRelease(float t){return S(62.24f,62.58f,t);}
 V freeFloat(){
  float r=strokeOut(T);
- float waveKick=bell((T-62.38f)*3.4f);
+ float waveKick=bell((T-62.46f)*3.2f);
  float bob=.085f*sinf(5.9f*T);
- return surface(1.66f-.16f*r+.20f*waveKick,-.88f-.14f*r+.16f*waveKick+bob,.087f+.055f*waveKick);
+ return surface(1.66f-.16f*r+.28f*waveKick+.52f*S(62.22f,62.88f,T)*(T<AFTERMATH_T),
+                -.88f-.14f*r+.38f*waveKick+.90f*S(62.22f,62.88f,T)*(T<AFTERMATH_T)+bob,
+                .087f+.09f*waveKick);
 }
 V ropeAnchor(){
  V p=bq(1.56f,-.02f,.27f);
@@ -19,7 +22,7 @@ V ropePoint(float s,float t){
  V a=ropeAnchor(),b=freeFloat();
  float ten=ropeTension(t);
  float sag=sinf(pi*s)*(1.f-.92f*ten);
- float tremor=sinf(t*37.f)*.008f*ten*sinf(pi*s);
+ float tremor=sinf(t*39.f)*.010f*ten*sinf(pi*s);
  V p=mix(a,b,s);
  p.y+=-.045f*sag+tremor;
  p.z+=-.11f*sag;
@@ -30,25 +33,28 @@ V disappearOffset(){return {1.02f,0.f,-1.18f};}
 Form survivor(){
  Form a;float t=T;
  a.underwater=true;
- float emerge=S(61.02f,61.42f,t)*S(63.02f,62.58f,t);
+ float emerge=S(61.02f,61.42f,t)*S(63.02f,62.56f,t);
  float reach=handOut(t);
- float hold=S(61.50f,61.66f,t)*(1.f-S(62.48f,62.82f,t));
+ float hold=S(61.50f,61.66f,t)*(1.f-S(62.26f,62.56f,t));
  float slip=gripRelease(t);
+ // Massive rogue wave drives his body backward & downward away from the retreating boat.
+ float shove=S(62.22f,62.88f,t);
+ float slamCrest=bell((t-62.46f)*3.6f);
  float breath=bell((t-61.84f)*4.8f);
- float wavePull=bell((t-62.38f)*3.4f);
  float bob=.011f*sinf(8.2f*t)+.026f*sinf(5.3f*t)+.072f*breath;
- float sink=(1.f-emerge)*.56f+.42f*S(62.58f,63.02f,t);
- V grabPt=ropeGrab(t);
- V swimWater=surface(.86f+.20f*reach+.04f*breath,-1.96f+.66f*reach+.14f*wavePull);
- V holdTop=grabPt+V{-.24f,-.03f+.05f*breath-.09f*wavePull,-.31f};
- V aim=(grabPt-holdTop).unit();
- aim.y=.08f+.22f*breath-.16f*slip;aim=aim.unit();
- V spine=(aim+Y*(.42f-.18f*hold+.44f*slip)).unit();
+ float sink=(1.f-emerge)*.56f+.68f*S(62.46f,63.02f,t);
+ // Freeze his anchor reference to the pre-wave position so the boat visibly flees away from him!
+ V grabPt=ropeGrab(min(t,62.22f));
+ V swimWater=surface(.86f+.20f*reach+.04f*breath-0.46f*shove,-1.96f+.66f*reach-1.15f*shove);
+ V holdTop=grabPt+V{-.24f-.52f*shove,-.03f+.05f*breath-.22f*slamCrest,-.31f-1.08f*shove};
+ V aim=(ropeGrab(t)-holdTop).unit();
+ aim.y=.08f+.22f*breath-.26f*slip;aim=aim.unit();
+ V spine=(aim+Y*(.42f-.18f*hold+.58f*slip)).unit();
  a.top=mix(swimWater+V{0,.04f+bob,0},holdTop+V{0,bob,0},hold);
  a.top.y-=sink;
  a.hip=a.top-spine*.526f;
  a.front=aim-Y*1.28f;
- a.headDir=aim+Y*(.05f+.30f*breath-.22f*slip);
+ a.headDir=aim+Y*(.05f+.30f*breath-.28f*slip);
  a.headUp=Y;a.core();
  int near=0,other=1;
  for(int j:{0,1}){
@@ -57,15 +63,17 @@ Form survivor(){
     a.bendKnee[j]=V{sign*.19f,-.81f,.15f};
  }
  V swimStart=a.shoulder[near]+V{-.14f,.04f,.24f};
- V goal=mix(grabPt,grabPt+V{-.05f,-.26f,-.18f},slip);
+ // While holding (<=62.22 s), lock hand cleanly to the taut rope; after the rogue wave hits,
+ // his hand stays behind reaching desperately toward the retreating hull & rope!
+ V ropeNow=ropeGrab(t);
+ V heldGoal=mix(ropeNow,ropeNow+V{-.38f*shove,-.34f*shove,-.78f*shove},slip);
  float arc=sinf(reach*pi)*.18f;
- a.hand[near]=mix(swimStart,goal,max(reach,hold))+V{-.08f,arc,0}*(1.f-hold);
- a.hand[near].y-=.26f*S(62.66f,63.02f,t)+.28f*(1.f-emerge);
+ a.hand[near]=mix(swimStart,heldGoal,max(reach,hold))+V{-.08f,arc,0}*(1.f-hold);
+ a.hand[near].y-=.36f*S(62.54f,63.02f,t)+.28f*(1.f-emerge);
  a.bendArm[near]=mix(V{-.24f,.18f,-.96f},V{-.78f,.34f,-.12f},max(reach,hold));
- a.fingers[near]=(grabPt-a.elbow[near]).unit();
- // Fingers curl tightly around the wet rope, then slowly open as the wave pulls the boat away.
+ a.fingers[near]=(ropeNow-a.elbow[near]).unit();
  float gripCurl=S(61.48f,61.64f,t);
- float openSlip=S(62.32f,62.78f,t);
+ float openSlip=S(62.24f,62.58f,t);
  a.closure[near]=clamp(.42f+.52f*gripCurl-.86f*openSlip,.06f,.95f);
  float pull=S(61.18f,61.95f,t)*S(62.95f,62.25f,t);
  a.hand[other]=a.shoulder[other]+V{.34f+.12f*sinf(pi*pull),-.02f-.08f*pull+.06f*sinf(8.5f*t),.22f-.46f*pull};

@@ -94,6 +94,7 @@ struct Camera{
   sa=sinf(ang);ca=cosf(ang);
   float offset=(.5f-x)*W/ppm/U;
   cx=axis(t)+ca*offset+sa*dist*cd;cz=sa*offset-ca*dist*cd;
+ if(shot==8){cx+=.58f*(1.f-S(0.f,1.f,a));cz+=.96f*(1.f-S(0.f,1.f,a));}
   mx=W*(.399f-.091f*s-.059f*p);my=hor-H*(.196f+.072f*s+.028f*p);mr=(vert?49:43)*U;
   if(shot==0){
     mx=W*(.471f-.149f*s+p*(.037f-.028f*s));

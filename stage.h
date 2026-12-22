@@ -158,11 +158,15 @@ void Boat::setup(){
    pitch=pitch/sqrtf(1+sq(pitch*3.21f));
  }
  float turn=.25f*bell((t-47.51f)*2.4f)+.195f*bell((t-50.25f)*2.73f);
- // Wave at 62.38 s lifts the overturned hull sharply while he clings to the wet rope.
- float ropeWaveLift=.18f*bell((t-62.38f)*3.4f);
- roll=(roll+.039f*storm*sinf(t*3.18f)+turn+.24f*bell((t-55.37f)*3.4f)-.164f*bell((t-55.94f)*2.7f))*(1-.82f*S(56.95,57.91,t)) + rollover(t);
+ // Massive rogue wave (62.22-62.88 s) lifts and shoves the overturned hull violently away from him.
+ float roguePush=(t<AFTERMATH_T)?S(62.22f,62.88f,t):S(71.5f,70.0f,t);
+ float rogueCrest=(t<AFTERMATH_T)?bell((t-62.46f)*3.4f):0.f;
+ roll=(roll+.039f*storm*sinf(t*3.18f)+turn+.24f*bell((t-55.37f)*3.4f)-.164f*bell((t-55.94f)*2.7f))*(1-.82f*S(56.95,57.91,t)) + rollover(t) + .30f*rogueCrest;
  if(t>=AFTERMATH_T){roll=pi+.57f*(roll-pi);pitch*=.75f;}
- root.y+=-.079f*spill(t)+(t<AFTERMATH_T?.305f:.21f)*S(57.78,59.43,t)+ropeWaveLift;
+ root.x+=.58f*roguePush;
+ root.z+=.96f*roguePush;
+ yaw-=.18f*roguePush;
+ root.y+=-.079f*spill(t)+(t<AFTERMATH_T?.305f:.21f)*S(57.78,59.43,t)+.56f*rogueCrest;
  center=q(0,0);left=q(-2.4,0);right=q(2.4,0);scl=cam.f/cam.dist;
  tilt=(right.y-left.y)/(right.x-left.x);
  lamp=q(-.48f,.675f,-.36f);

@@ -56,12 +56,16 @@ struct Surface {
     float d=z+p0,e=z+p1,f=z+p2,g=z+p3;
     // Two distinct swells roll across the empty water during the 4 s overhead hold (63..67 s).
     float h1=z+3.25f*(T-64.10f)+.18f*a,h2=z+3.10f*(T-65.72f)-.15f*a;
-    float holdWaves=.62f*bell((a-.45f)*.16f)*(bell(h1*1.12f)+.86f*bell(h2*1.04f))*S(63.05f,63.35f,T);
+    float holdWaves=.68f*bell((a-.45f)*.16f)*(bell(h1*1.12f)+.86f*bell(h2*1.04f))*S(63.05f,63.35f,T);
+    // Massive rogue wall-of-water slamming between the boat and the fisherman (62.20-62.82 s),
+    // shoving the overturned dingi away and forcing him underwater.
+    float rw=z+4.15f*(T-62.46f)-.18f*a;
+    float rogueWall=1.75f*bell((a-.62f)*.145f)*(bell(rw*.96f)-.34f*bell((rw-1.35f)*1.10f))*S(61.95f,62.22f,T)*S(63.35f,62.85f,T);
     float action= A*(bell(d*.981f)-.37f*bell((d-1.42f)*1.11f))
                   +B*(bell(e*.87f)-.33f*bell((e-1.59f)*1.112f))
-                  +.86f*bell((a-.31f)*.162f)*bell(f*1.283f)
+                  +.95f*bell((a-.31f)*.162f)*bell(f*1.283f)
                   +.49f*bell((a-.81f)*.18f)*bell(g*.875f)
-                  +holdWaves;
+                  +holdWaves+rogueWall;
     float clean=S(50.21f,54.05f,T)*bell(a*.156f)*bell((z+1.24f)*.241f);
     float q=large*(1-.22f*clean);
     strip[j*N+i]=q*(.983f+.32f*q)+shortChop*(.97f+.35f*group)+action;

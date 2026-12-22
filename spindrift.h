@@ -77,11 +77,14 @@ void streaks(){
  wash(59.084f,.689f,-.28f,1.16f,.53f,.34f,.63f,402,9180,true);
  burst(61.15f,surface(.86,-1.96),146,.44,.423,81877);
  burst(61.56f,ropeGrab(61.56f),124,.36,.34,41178);
- burst(62.38f,surface(1.18,-1.25),248,.66,.58,41454);
- burst(62.78f,surface(.98,-1.48),192,.48,.42,17322);
+ // Massive rogue wave wall erupts between hull and swimmer, ripping the boat away and forcing him under!
+ burst(62.28f,surface(1.32,-1.15),440,1.08,0.92,41454,1.35f);
+ burst(62.42f,surface(.85,-1.55),390,1.15,0.88,26991,1.15f);
+ wash(62.34f,1.05f,-1.45f,1.72f,.84f,.95f,.92f,980,71122,false);
+ burst(62.66f,surface(.58,-2.05),260,.68,.54,17322);
  // Passing swells break gently across the empty spot during the 4 s overhead hold (no swimmer).
- burst(63.95f,surface(.92,-1.62),112,.38,.32,3472);
- burst(65.58f,surface(1.06,-1.42),96,.34,.28,5512);
+ burst(63.95f,surface(.72,-1.88),112,.38,.32,3472);
+ burst(65.58f,surface(.88,-1.72),96,.34,.28,5512);
  if(wet>0){
   // Animated rain rings and small crowns are projected onto the rippled surface.
   float protect=S(56.11,57.11,t)*(1-S(58.24,58.96,t));

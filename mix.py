@@ -216,14 +216,17 @@ def build():
     phb = 2 * pi * np.cumsum(121 + 40 * np.sin(tb * 8.4) + 7 * air(len(tb), 22, 39)) / sr
     breath += (.48 * np.sin(phb) + .36 * np.sin(2 * phb) + .24 * np.sin(3 * phb)) * .58 * S(.01, .05, tb) * S(.22, .10, tb)
     inject(human, 29.84, breath * ab * .028, .08)
-    # 30.38 s: wave lifts hull sharply — wet rope groans & fingers tear off!
-    rope_creak(wood, 30.38, .48, .025, .14, 224)
-    hiss(water, 30.38, .65, 130, 1650, .028, .12, .025, .28, 16)
-    # 30.88 s: final choked inhalation right as hand vanishes at 31.000 s
-    tf = grid(.32)
-    af = S(.004, .035, tf) * S(.30, .08, tf)
+    # 30.22-30.88 s: MASSIVE rogue wave slams between hull and swimmer, shoving the boat away and pushing him under!
+    hiss(water, 30.20, 1.05, 52, 185, .044, .10, .06, .34, 8)
+    hiss(water, 30.24, .92, 160, 1450, .038, .12, .03, .30, 14)
+    hiss(water, 30.30, .78, 1300, 4200, .022, .14, .03, .26, 22)
+    rope_creak(wood, 30.30, .42, .028, .14, 232)
+    # 30.52-30.92 s: choked final inhalation & underwater gulp swallowed by the crashing wall
+    tf = grid(.36)
+    af = S(.004, .035, tf) * S(.34, .08, tf)
     final_gasp = (.52 * air(len(tf), 420, 1650) + .38 * air(len(tf), 1200, 3600)) * af
-    inject(human, 30.76, final_gasp * .024, .06)
+    inject(human, 30.54, final_gasp * .026, .06)
+    beads(water, 30.72, 16, .62, .024, .08, 190)
 
     # --- 4.00 s EMPTY-WATER HOLD (31.00-35.00 s): Waves pass, recede, he does not return ---
     beads(water, 31.04, 14, .75, .020, .08, 220)
