@@ -178,18 +178,20 @@ void gamcha(Form& f){
    return clay.vertex(p,n,dye*1.39f,.103f);
  });
  float flight=S(56.986f,57.791f,T),crouch=S(33.f,36.f,T);
- float wind=clamp(gust(T)*.69f+.35f*S(3.755f,4.69f,T)*S(5.63f,5.17f,T),.03f,.87f);
+ // Sharp gust whips his gamcha right as the fish scatter (screen ~8.5-10.5 s).
+ float scatterWhip=S(19.80f,20.55f,T)*S(23.5f,22.0f,T);
+ float wind=clamp(gust(T)*.72f+.35f*S(3.755f,4.69f,T)*S(5.63f,5.17f,T)+.62f*scatterWhip,.03f,1.0f);
  for(int k=0;k<2;k++){
    V at=neck(3.83f+.18f*k,0);
    V trail[32];trail[0]=at;
    for(int j=1;j<=31;j++){
      float u=j/31.f,g=T-.232f*u;
-     float phase=11.98f*g-4.13f*u+.42f*k+.73f*sinf(4.77f*g);
-     V fall={-.19f-.88f*wind,-1.11f+1.13f*wind+.15f*crouch,.246f-.33f*k};
+     float phase=(11.98f+5.8f*scatterWhip)*g-4.13f*u+.42f*k+.73f*sinf(4.77f*g);
+     V fall={-.19f-.96f*wind,-1.11f+1.22f*wind+.15f*crouch,.246f-.33f*k};
      V spill=V{-.33f,.59f,.79f};
      if(f.underwater)fall=V{-.23f,-.13f,-.87f};
      else fall=mix(fall,spill,flight);
-     V flutter=V{.074f*sinf(phase+.74f),.39f*cosf(phase)+.12f*sinf(phase*1.61f),.36f*sinf(phase)}*(.11f+.75f*wind+.30f*u);
+     V flutter=V{.074f*sinf(phase+.74f),.42f*cosf(phase)+.14f*sinf(phase*1.61f),.39f*sinf(phase)}*(.11f+.82f*wind+.34f*u+.22f*scatterWhip);
      V dir=(fall+flutter-x*(.30f*(1-u))).unit();
      trail[j]=trail[j-1]+dir*((k?.485f:.625f)/31);
    }

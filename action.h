@@ -44,11 +44,15 @@ void workingNet(V left,V right,float drive,float loading,bool fallen=false){
  }
  curve(pv(left),pv(left+V{-.061,-.27,0}),Q(.71f,.642,-.626),rim(.268,.04f),V{212,166,97},m*.0093f,.72f);
  Rnd R{89721};
- for(int j=0;j<54;j++){
-   float s=R(),u=R(.12f,.76f),d=fmodf(T+R(),.431f),offset=R(-.083,.036);
+ for(int j=0;j<76;j++){
+   float s=R(),u=R(.10f,.78f),d=fmodf(T+R(),.431f),offset=R(-.083,.036);
    V v=mesh(s,u)+V{offset*d,-4.905f*d*d,-.147f*d};
-   float a=S(-.018f,.113f,v.y-level(v))*(.23f+.53f*drive+.22f*loading);
-   stroke(pv(v),pv(v+V{0,.15f*d+.008f,0}),silver,.008f*m,a);
+   float a=S(-.018f,.113f,v.y-level(v))*(.28f+.56f*drive+.24f*loading);
+   // Sparkling water droplets catch warm lantern highlights as the net lifts.
+   float nearLamp=bell((s-.26f)*1.9f);
+   V dropCol=mix(silver,V{255,224,148},.28f+.56f*nearLamp);
+   stroke(pv(v),pv(v+V{0,.16f*d+.010f,0}),dropCol,.0092f*m,a);
+   if(j%3==0&&nearLamp>.35f)oval(pv(v),.011f*m,.011f*m,0,V{255,244,196},a*.75f);
    if(j%4==2){
      V x=mesh(s,.97f);x.y=level(x);
      float age=fmodf(d,.235f);

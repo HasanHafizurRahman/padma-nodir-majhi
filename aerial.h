@@ -30,19 +30,20 @@ struct Camera{
     ang=az;tilt=degrees;ppm=size;lens=focal;x=aim;y=ht;
   };
   switch(shot){
-   // A. Opening hook: pole of moonlight, float knocks twice, hand steadies it.
+   // A. Opening hook: tighter elevated tracking on the struggling moonlit glint & two knocks, then his steadying hand.
    case 0:{
-    float d=.13f*a+.87f*S(.238f,1.08f,a);
-    horizon=mix(.333f,.463f,d)+.055f*p;
-    gate(.245f-.135f*s-.061f*p,0,129-50*d+p*(15+9*d),1980+251*p,
-         .421f+.15f*s+p*(.026f-.06f*s),horizon+.267f-.095f*d+.028f*p);break;}
-   // B. Clear the bow and descend quickly onto the wet net pull.
-   case 1:gate(1.006f-.71f*s-.086f*p,75-23*s-4*p,109+48*s+p*(12-11*s),1840+361*p,
-               .58f-.149f*s+p*(-.064f+.117f*s),.461f-.048f*s+.030f*p);break;
-   // C. Stay tight on the catch and compassionate release, then ease back for the scatter.
+    float d=.16f*a+.84f*S(.20f,1.04f,a);
+    horizon=mix(.365f,.458f,d)+.052f*p;
+    gate(.275f-.155f*s-.061f*p,0,152-58*d+p*(16+8*d),1980+251*p,
+         .405f+.165f*s+p*(.026f-.06f*s),horizon+.245f-.082f*d+.028f*p);break;}
+   // B. Swoop clear of the bow straight down onto the wet net pull and lantern droplets.
+   case 1:gate(1.006f-.71f*s-.086f*p,75-24*s-4*p,124+48*s+p*(12-10*s),1840+361*p,
+               .57f-.14f*s+p*(-.06f+.11f*s),.461f-.042f*s+.030f*p);break;
+   // C. Gentle emotional push-in during his hesitation pause above the basket, easing out for release, return & scatter.
    case 2:{
      float arc=S(.012f,.82f,a);
-     gate(-.333f+.32f*s+.078f*p,41-15*arc+9*p,191+27*arc+p*(-34-17*arc),1910+333*p,
+     float holdPush=bell((a-.46f)*4.8f);
+     gate(-.333f+.32f*s+.078f*p,41-15*arc+9*p,191+27*arc+26*holdPush+p*(-34-16*arc-8*holdPush),1910+333*p,
           .416f+.044f*s+p*(.075f-.058f*s-.052f*S(.28f,.691f,a)+.024f*S(.646f,.929f,a)),.464f+.025f*s+.039f*p);break;}
    // D. Travel to the clear flank of the storm wall.
    case 3:{

@@ -34,14 +34,13 @@ void rings(V origin,float time,float power,int seed){
 // Three terns circle low over the overturned dingi, wings occasionally catching silver moonlight.
 V ternAt(int j,float t){
  float a=t-AFTER_SHOT_T;
- float phi=j==0?3.245f+1.335f*a:j==1?.45f+1.083f*(a-.8f):1.05f-1.51f*(a-1.4f);
- float r=j==0?3.4f:j==1?4.0f:3.1f;
- if(j==2){phi+=.48f;r+=S(80.f,83.f,t)*.8f;}
- if(j==1)phi+=.26f*S(80.f,82.5f,t);
- float x=r*cosf(phi),z=(r-.63f)*sinf(phi);
- float h=1.05f+.48f*sinf(phi*.89f+.4f*j)+.28f*j+.18f*cosf(phi*2.08f);
- if(j==0)h=mix(h,.28f,bell((t-81.3f)*3.2f));
- if(j==1)h=mix(h,.46f,bell((t-80.7f)*2.1f));
+ float phi=j==0?2.65f+1.18f*a:j==1?0.55f+.96f*(a-.5f):4.65f-1.08f*(a-.9f);
+ float r=j==0?3.65f:j==1?4.45f:3.35f;
+ if(j==2){r+=.45f*sinf(a*.7f);}
+ float x=r*cosf(phi),z=(r-.55f)*sinf(phi);
+ float h=j==0?1.12f+.38f*sinf(phi+.3f):j==1?1.48f+.42f*cosf(phi*.9f):0.98f+.34f*sinf(phi*1.2f);
+ if(j==0)h=mix(h,.32f,bell((t-81.3f)*3.0f));
+ if(j==1)h=mix(h,.56f,bell((t-80.7f)*2.1f));
  if(j==0){x-=4.2f*max(0.f,79.20f-t);h+=.24f*max(.0f,79.30f-t);}
  if(j==1){x+=4.5f*max(0.f,79.60f-t);h+=.31f*max(.0f,79.75f-t);}
  if(j==2){z+=5.0f*max(0.f,79.90f-t);h+=.96f*max(0.f,79.90f-t);}
@@ -49,15 +48,18 @@ V ternAt(int j,float t){
 }
 void shoal(int i,float gain){
  float m=boat.scl;
- float r=2.93f+.32f*sinf(i*73.13f)+.19f*cosf(T*1.22f+i*42.5f);
- float a=(i%6)*.198f+(i/6)*2.37f+(T-74)*(.576f+.077f*sinf(i*15.167f))+.12f*sin(i*1.7+T*2);
- float y=r*.612f+.134f*cosf(T*2.25f+i);
- float xx=r*cosf(a),zz=y*sinf(a);
+ // Irregular drifting pods (no uniform ring): 3 asymmetric offsets with individual speeds.
+ int pod=i%3;
+ float ox=pod==0?-2.3f:pod==1?2.1f:0.4f;
+ float oz=pod==0?-1.9f:pod==1?-1.2f:2.4f;
+ float r=1.15f+.85f*(float(i)/17.f)+.42f*sinf(i*47.1f);
+ float a=i*1.91f+(T-74)*(.38f+.14f*sinf(i*15.167f))+.18f*sinf(i*2.3f+T*1.6f);
+ float xx=ox+r*cosf(a)*1.25f,zz=oz+r*sinf(a)*.68f;
  V at=around(xx,zz,.008f);
- float phase=sin(T*3.21f+i*71.63f);
- float clarity=gain*(.39f+.56f*S(-.9,1,phase))*(1-.42f*(1-S(.25,.61,cam.sd)));
- float scale=1.26f*(.68f+.38f*sq(sinf(18.62f*i)))*(.87f+.13f*cam.sd);
- V front=V{-r*sinf(a),0,y*cosf(a)}.unit(),right=cross(front,up);
+ float phase=sin(T*3.0f+i*71.63f);
+ float clarity=gain*(.34f+.52f*S(-.9,1,phase))*(1-.38f*(1-S(.25,.61,cam.sd)));
+ float scale=1.18f*(.66f+.36f*sq(sinf(18.62f*i)))*(.87f+.13f*cam.sd);
+ V front=V{-sinf(a)*1.25f,0,cosf(a)*.68f}.unit(),right=cross(front,up);
  float th=T*(13.6f+i%4*1.73f)+i*72.75f;
  float q=sin(th);
  auto b=[&](float len,float width){
@@ -151,7 +153,8 @@ void drawTern(int j){
   for(int k=0;k<13;k++){
    float t=k/13.f,f=(k+1)/13.f;
    V base=mix(white,slate,.15f+.72f*S(.54f,.97f,t));
-   base+=V{12,9,1}*sinf(phase-.5f)*flap*glint;
+   float moonGlint=sat(.35f+.65f*sinf(phase*0.18f+bank*2.4f+j*1.7f))*glint;
+   base+=V{24,32,44}*(moonGlint*flap);
    P aa=point(t,0),bb=point(f,0),cc=point(f,.993f),dd=point(t,1);
    polygon({aa,bb,cc,point((t+f)*.5f,1.164f),dd},base,opacity);
    stroke(aa,cc,base,m*.017f,opacity);

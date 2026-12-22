@@ -2,19 +2,23 @@
 V silverAt(float t){
  float x,z;
  if(shot==0){
-  x=-2.14f+3.26f*S(-.33f,1.18f,t)+.39f*t;
-  z=-3.19f+2.29f*S(-.14f,1.23f,t)-.34f*sinf(t*5.25f);
+  x=-1.65f+2.72f*S(-.15f,1.45f,t)+.18f*sinf(t*5.4f);
+  z=-2.55f+1.62f*S(-.10f,1.55f,t)-.24f*sinf(t*6.1f);
  }else if(shot==2){
+  // Darts out from splash, curves back briefly toward his hand, then flees as the shoal scatters.
   float a=max(0.f,t-splashT);
-  x=2.244f+.161f*sinf(6.8f*a)-2.13f*S(0,1.88f,a)-.99f*S(1.83f,2.47f,a);
-  z=-2.155f-.32f*sinf(a*4.95f)+1.17f*S(0,1.63f,a)-4.51f*S(1.77f,2.63f,a);
+  float out=S(0.f,.58f,a);
+  float back=S(.52f,1.18f,a)*(1.f-S(1.28f,1.68f,a));
+  float flee=S(1.38f,2.45f,a);
+  x=2.244f-.38f*out-.68f*back-3.15f*flee+.10f*sinf(a*6.8f);
+  z=-2.155f-.46f*out+1.34f*back-2.95f*flee-.16f*sinf(a*4.9f);
  }else{
   // Return to the exact disappearance coordinates beneath the floating rope and linger quietly.
   float a=t-AFTER_SHOT_T;
   float arrive=S(.25f,2.35f,a);
-  float drift=.12f*sinf(a*1.7f)*arrive;
-  x=mix(-1.85f,1.02f,arrive)+drift;
-  z=mix(-2.45f,-1.18f,arrive)+.09f*cosf(a*1.3f)*arrive;
+  float hover=.06f*sinf(a*2.1f)*arrive;
+  x=mix(-1.85f,1.02f,arrive)+hover;
+  z=mix(-2.45f,-1.18f,arrive)+.05f*cosf(a*1.5f)*arrive;
  }
  V anchor=bq(x,0,shot==9?-z:z);
  anchor.y=mix(anchor.y,level(anchor),.86f);
@@ -35,7 +39,7 @@ P turnAt(float t){
 void littleLife(){
  float m=boat.scl;
  if(shot!=0&&shot!=2&&shot!=9&&shot!=1)return;
- float k=shot==0?1-S(.69f,1.53f,T):shot==2?S(splashT,splashT+.13f,T)*S(21.89f,21.34f,T):shot==9?S(79.35f,79.95f,T)*S(83.48f,83.05f,T):0.f;
+ float k=shot==0?1-S(1.35f,2.25f,T):shot==2?S(splashT,splashT+.10f,T)*S(21.92f,21.40f,T):shot==9?S(79.35f,79.95f,T)*S(83.48f,83.05f,T):0.f;
  if(shot==2||shot==1){
   Rnd seeds{3665};
   float a=1.09f*S(13.78f,17.14f,T);

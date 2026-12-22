@@ -160,6 +160,24 @@ void renderBoat(){
  if(shot==2)releaseFoam();
  P f=cork();
  if(shot==0){
+   // Opening hook: subtle struggling disturbance beneath the moonlit water beside the bow net before the knocks.
+   float m=boat.scl;
+   float struggle=S(0.0f,0.18f,T)*S(2.15f,1.25f,T);
+   if(struggle>.01f){
+    for(int k=0;k<4;k++){
+     float ph=fmodf(T*2.1f+k*.25f,1.f);
+     V wp=bq(.95f+.28f*sinf(T*4.7f+k),.01f,-.92f-.18f*cosf(T*3.9f));
+     wp.y=level(wp)+.01f;
+     float rr=m*(.08f+.46f*ph);
+     float al=struggle*(1.f-ph)*.52f;
+     for(int l=0;l<36;l++){
+      float a=tau*l/36.f;
+      P p0=pv(wp)+P{cosf(a)*rr,sinf(a)*rr*max(.2f,cam.sd)};
+      P p1=pv(wp)+P{cosf(a+.15f)*rr,sinf(a+.15f)*rr*max(.2f,cam.sd)};
+      stroke(p0,p1,V{178,220,242},m*.009f,al);
+     }
+    }
+   }
    // The approach of each knock gathers two small curved waves against the bow.
    for(float at:{17.f/24,26.f/24}){
     const float t=T-at;

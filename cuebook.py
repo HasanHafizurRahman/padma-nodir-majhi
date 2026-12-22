@@ -19,17 +19,19 @@ for i,(t,name) in enumerate(zip(ed,[
  'Three knocks & cut to black'])):
  cue(t/24,chr(65+i)+' • '+name,'')
 for t,image,ear in [
- (0,'Amber glint beneath moonlit water','Lonely plucked string & humming (Phase 6C target)'),
+ (0,'Struggling glint beneath moonlit water; net disturbs surface','Lonely plucked string & humming (Phase 6C target)'),
  (17/24,'Float touches wood','First knock'),
  (26/24,'Second contact','Rebound'),
  (1.861,'Hand steadies the float','Stops third knock'),
  (2.984,'Releases the float','Bhatiyali phrase continues'),
- (3.15,'Pulls up the wet net','Wet twine and sparkling drips'),
+ (3.15,'Pulls up the wet net; droplets sparkle on lantern','Wet twine and sparkling drips'),
  (4.175,'First fish caught','Wicker basket'),
  (5.225,'Notices small amber-tailed fish','Delicate flute cue (Phase 6C target)'),
+ (6.845,'Hesitation pause above the basket','Breath pause'),
  (7.4875,'Releases amber-tailed fish','Cadence'),
  (8.000,'Amber-tailed fish enters water','Paired drips'),
- (9.425,'Fish scatter; gust hits gamcha','Humming stops mid-phrase (Phase 6C target)'),
+ (8.950,'Amber-tailed fish turns briefly back toward his hand','Soft pluck'),
+ (9.425,'Fish scatter; gust whips gamcha','Humming stops mid-phrase (Phase 6C target)'),
  (10.500,'Storm wall looms','Low bowed strings enter'),
  (13.280,'Lightning behind the rain','Distant thunder'),
  (15.180,'Lifts the oar','Wood under strain'),
