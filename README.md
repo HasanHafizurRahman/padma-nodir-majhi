@@ -23,7 +23,7 @@ Phase 6 rebuilds the pacing, disappearance choreography, lighting continuity, wi
 | 00:35.00–00:41.00 | **No dawn:** match-cut moonlit inverted keel, retreating storm clouds, silver moonlight, low circling terns, irregular fish pods, and the **amber-tailed fish returning to wait beneath the floating rope**. | Opening plucked melody returns very quietly — **the fisherman's humming is permanently missing**. |
 | 00:41.00–00:44.00 | Opening-echo close-up on the bobbing float: *Knock (`f998`). Knock (`f1007`). Pause. **Third knock (`f1034`).*** Hard cut to black (`f1044` / `00:43.50`). | Three hollow wet-timber knocks; musical silence; the **river continues flowing** past the black cut. |
 
-Phase 6 deliverables live in `delivery/The_River_Remains_6C_{Landscape,Portrait}{,_ASMR}.mp4`, with the isolated 44 s score in `audio/Two_Knocks_6C.wav` and 24-bit lossless 48 kHz FLAC print masters + 8 synchronized stems (2,112,000 samples each) in `listening/`.
+Phase 6 deliverables live in `delivery/The_River_Remains_6C_{Landscape,Portrait}{,_ASMR}.mp4`, with the isolated 44 s score in `audio/Two_Knocks_6C.wav` and 24-bit lossless 48 kHz FLAC print masters + synchronized stems (2,112,000 samples each) in `listening/`. The `_ASMR` edition uses **zero musical instruments** — replacing the orchestral score with a continuous 44 s unaccompanied Bhatiyali human hum (`listening/hum_asmr.flac`, synthesized by `asmr_hum.py` with dynamic volume swells/drops across every beat), calm night crickets/frogs, hull-lap heartbeat, oar effort breaths, sweeping nocturnal wind sighs, and pacing water drips.
 
 ---
 

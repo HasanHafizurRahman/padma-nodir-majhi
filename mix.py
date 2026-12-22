@@ -290,8 +290,18 @@ def build():
         scene += x
     save(music, shelf / 'music.wav')
 
+    # Build the unaccompanied Bhatiyali vocal-humming + organic musical ambience for the ASMR edition
+    # (zero musical instruments: bare voice, crickets/frogs, effort breaths, ghostly wind sighs, drips).
+    from asmr_hum import build_asmr_layers
+    hum_asmr, org_amb = build_asmr_layers()
+    save(hum_asmr, shelf / 'hum_asmr.wav')
+    # Gentle breathing duck so the continuous bare humming swells tenderly above calm water,
+    # pulls back softly beneath the storm/gasps/knocks, and flows unbroken through all 44 s.
+    duck = fade((0, .74), (8.5, .74), (11.5, .86), (25.5, .86), (29.0, .92), (31.2, .80), (35.5, .78), (41.0, .86), (44.0, .86))
+    asmr_mix = scene * duck + hum_asmr * 1.18 + org_amb * 1.05
+
     master(music, 'Two_Knocks_6C', -17.5)
-    master(scene, 'ambience', -18.0)
+    master(asmr_mix, 'ambience', -18.0)
     master(music + scene, 'master', -16.0)
     print('MIX_6C_OK samples=', N, flush=True)
 
