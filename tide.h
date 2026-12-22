@@ -62,5 +62,6 @@ template<int N> struct Sea{
 Sea<512> swell;
 Sea<256> fineW,bigW,crossW;
 void seaInit(){crossW.init(41,6.19,.108,37493,-2.12);bigW.init(53,10.48,.271,94631,-1.33);swell.init(29,3.45,.038,15433,-.99);fineW.init(3.53,.36,.003,4428,-.84);}
-float chop(float t){if(t>=66.5f)return .65f-.26f*S(66,88,t);return .181f+.34f*S(7,14,t)+.52f*S(12,28,t)+.23f*S(26,33,t)+.89f*S(32,48,t);}
+constexpr float AFTERMATH_T=70.f;
+float chop(float t){if(t>=AFTERMATH_T)return .72f-.14f*S(70,86.5f,t);return .181f+.34f*S(7,14,t)+.52f*S(12,28,t)+.23f*S(26,33,t)+.89f*S(32,48,t);}
 

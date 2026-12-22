@@ -121,7 +121,7 @@ void Boat::setup(){
    yaw+=.017f*drag;
  }
  root.y=(front+back+near+far)*.25f-.015f*load;
- if(t>=29&&t<66.5f){
+ if(t>=29&&t<AFTERMATH_T){
    // Waterplane weighting, with a short lag approximated by down-current stations.
    float dy=0,dx=0,dz=0,n=0,side=0;
    for(float X:{-1.86f,-1.26f,-.63f,0.f,.63f,1.26f,1.86f}){
@@ -143,7 +143,7 @@ void Boat::setup(){
  pitch=(front-back)*.32f-.024f*load+.004f*sinf(3.35f*t);
  roll=(far-near)*.83f+.165f*load+.046f*(pull(t-.18f)-pull(t-.61f))+.019f*sinf(3.32f*t)+.027f*gust(t)*sinf(4.2f*t);
  float storm=heave(t);
- if(t>=29&&t<66.5f){
+ if(t>=29&&t<AFTERMATH_T){
     float drive=0;
     for(float t0:{35.97f,37.87f,39.94f,41.56f,43.34f,45.23f,46.82f}){
       drive+=bell((t-t0-.52f)*3.77f)-.50f*bell((t-t0-1.14f)*4.28f);
@@ -158,9 +158,11 @@ void Boat::setup(){
    pitch=pitch/sqrtf(1+sq(pitch*3.21f));
  }
  float turn=.25f*bell((t-47.51f)*2.4f)+.195f*bell((t-50.25f)*2.73f);
+ // Wave at 62.38 s lifts the overturned hull sharply while he clings to the wet rope.
+ float ropeWaveLift=.18f*bell((t-62.38f)*3.4f);
  roll=(roll+.039f*storm*sinf(t*3.18f)+turn+.24f*bell((t-55.37f)*3.4f)-.164f*bell((t-55.94f)*2.7f))*(1-.82f*S(56.95,57.91,t)) + rollover(t);
- if(t>=66.5f){roll=pi+.57f*(roll-pi);pitch*=.75f;}
- root.y+=-.079f*spill(t)+(t<66.5f?.305f:.21f)*S(57.78,59.43,t);
+ if(t>=AFTERMATH_T){roll=pi+.57f*(roll-pi);pitch*=.75f;}
+ root.y+=-.079f*spill(t)+(t<AFTERMATH_T?.305f:.21f)*S(57.78,59.43,t)+ropeWaveLift;
  center=q(0,0);left=q(-2.4,0);right=q(2.4,0);scl=cam.f/cam.dist;
  tilt=(right.y-left.y)/(right.x-left.x);
  lamp=q(-.48f,.675f,-.36f);

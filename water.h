@@ -302,7 +302,7 @@ void prep(int f){
  moon=1-.38f*S(7,9,T)-.62f*S(9,16,T);wind=gust(T);
  lightPower=1+.046f*sinf(T*13)+.027f*sinf(T*27)+.036f*n2(T*9,7);
  force=heave(T);wet=S(37.97,45.54,T);bolt=electric(T);
- int old=shot;swell.update(T);lightPower*=lamplight(T);if(T>=29)bigW.update(T);if(T>=29&&T<66.5){crossW.update(T);cam.setup(T);surf.update();}
+ int old=shot;swell.update(T);lightPower*=lamplight(T);if(T>=29)bigW.update(T);if(T>=29&&T<AFTERMATH_T){crossW.update(T);cam.setup(T);surf.update();}
  cam.setup(T);
  if(cam.sky&&(old!=shot||lights.empty()))bank();
  fineW.update(T);

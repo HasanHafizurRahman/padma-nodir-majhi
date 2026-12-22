@@ -2,13 +2,13 @@
 // 3-D trajectories to permit inspection independently of the final projection.
 FILE* physical;
 void auditPose(int index,int view){
-  if(T>=66.5f)return;
+  if(T>=AFTERMATH_T)return;
   Form skeleton{};
   if(T<29){
    haul.pose();skeleton=haul.body;
   }else if(T<58.58f){
    act.pose();skeleton=act.body;
-  }else if(T>61.02f&&T<63.61f)skeleton=survivor();
+  }else if(T>61.02f&&T<63.04f)skeleton=survivor();
   else return;
   auto& a=skeleton;
   auto add=[&](const char* name,V p){
@@ -27,6 +27,6 @@ void auditPose(int index,int view){
   }
   if(shot==2&&T>=15.55&&T<17.094)add("catch",haul.fish0);
   if(shot==2&&T>17.42&&T<=splashT)add("release",haul.fish1);
-  if(T>61.025f&&T<63.61f)add("float",freeFloat());
+  if(T>61.025f&&T<63.04f){add("float",freeFloat());add("rope_grab",ropeGrab(T));}
   if(T>=34.49f&&T<48.71f){add("shaft",act.grip);add("blade",act.blade);}
 }

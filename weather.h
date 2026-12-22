@@ -1,5 +1,5 @@
 float force,bolt,wet,impactGain;
-float heave(float t){if(t>=66.5f)return .187f-.109f*S(66,86,t);return .13f*S(28,32,t)+.29f*S(31,39,t)+.38f*S(36,46,t)+.20f*S(44,54,t);}
+float heave(float t){if(t>=AFTERMATH_T)return .24f-.06f*S(70,86.5f,t);return .13f*S(28,32,t)+.29f*S(31,39,t)+.38f*S(36,46,t)+.20f*S(44,54,t);}
 // An irregular cross current interferes with the upwind train. Three steep,
  // finite-length packets pass the fishing station in time with the sound.
 struct Surface {
@@ -39,7 +39,8 @@ struct Surface {
    float A=.81f*bell((a-.13f)*.147f),B=1.08f*bell((a+.92f)*.132f);
    float pulse=.267f*sinf(.39f*a-.727f*T);
    float p0=3.43f*(T-55.276f)-.22f*a+bend,p1=3.83f*(T-57.096f)+.19f*a+.67f*bend;
-   float p2=3.65f*(T-62.504f)+.21f*a-.61f*bend,p3=3.715f*(T-47.303f)-.24f*a-.37f*bend;
+   // p2 crests right as he grips the wet rope (62.38 s), lifting the hull and tearing him loose.
+   float p2=3.65f*(T-62.38f)+.21f*a-.61f*bend,p3=3.715f*(T-47.303f)-.24f*a-.37f*bend;
    edge[i]={a,x,A,B,p0,p1,p2,p3};
   }
   for(int j=max(0,z0-5);j<min(z1+5,N);j++){
@@ -53,10 +54,14 @@ struct Surface {
     float large=(u*(1.07f+.16f*group)+.49f*longLow+.81f*secondary)*gain;
     float shortChop=swell.get(x+.156f*large,z+.51f*large).y*ch;
     float d=z+p0,e=z+p1,f=z+p2,g=z+p3;
+    // Two distinct swells roll across the empty water during the 4 s overhead hold (63..67 s).
+    float h1=z+3.25f*(T-64.10f)+.18f*a,h2=z+3.10f*(T-65.72f)-.15f*a;
+    float holdWaves=.62f*bell((a-.45f)*.16f)*(bell(h1*1.12f)+.86f*bell(h2*1.04f))*S(63.05f,63.35f,T);
     float action= A*(bell(d*.981f)-.37f*bell((d-1.42f)*1.11f))
                   +B*(bell(e*.87f)-.33f*bell((e-1.59f)*1.112f))
-                  +.71f*bell((a-.31f)*.162f)*bell(f*1.283f)
-                  +.49f*bell((a-.81f)*.18f)*bell(g*.875f);
+                  +.86f*bell((a-.31f)*.162f)*bell(f*1.283f)
+                  +.49f*bell((a-.81f)*.18f)*bell(g*.875f)
+                  +holdWaves;
     float clean=S(50.21f,54.05f,T)*bell(a*.156f)*bell((z+1.24f)*.241f);
     float q=large*(1-.22f*clean);
     strip[j*N+i]=q*(.983f+.32f*q)+shortChop*(.97f+.35f*group)+action;
@@ -77,13 +82,13 @@ struct Surface {
 } surf;
 V channel(float x,float z){
  if(T<29)return swell.get(x,z)*chop(T);
- if(T<66.5f){auto c=surf.get(x,z);return {c.x,c.y,c.z};}
+ if(T<AFTERMATH_T){auto c=surf.get(x,z);return {c.x,c.y,c.z};}
  return swell.get(x,z)*chop(T)+bigW.get(x,z)*force;
 }
 float level(V p){return channel(p.x,p.z).y;}
 float cap(float t){return S(57.12,59.51,t);}
 float spill(float t){return S(54.97,55.6,t);}
 float drop(float t){return S(57.05,57.92,t);}
-float yawAt(float t){if(t>=66.5f)return -.106f+.022f*(t-66.5f)+.065f*sinf((t-66.5f)*.32f);return .19f+.035f*sinf(t*.56f)+.09f*gust(t)-.48f*S(30.1,32.2,t)+.21f*S(33,36,t)+.36f*S(38,44,t)+.46f*S(45.2,46.98,t)-.88f*S(47.11,51,t)+.31f*S(51.6,53.32,t)-.23f*S(56.2,59.83,t);}
+float yawAt(float t){if(t>=AFTERMATH_T)return -.106f+.022f*(t-AFTERMATH_T)+.065f*sinf((t-AFTERMATH_T)*.32f);return .19f+.035f*sinf(t*.56f)+.09f*gust(t)-.48f*S(30.1,32.2,t)+.21f*S(33,36,t)+.36f*S(38,44,t)+.46f*S(45.2,46.98,t)-.88f*S(47.11,51,t)+.31f*S(51.6,53.32,t)-.23f*S(56.2,59.83,t);}
 float rollover(float t){return .39f*S(56.76,57.21,t)+.83f*S(57.13,57.94,t)+2.05f*S(57.71,59.16,t)-.19f*S(59.14,59.79,t)+.065f*S(59.78,60.55,t);}
 

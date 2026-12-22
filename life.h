@@ -18,7 +18,7 @@ void rings(V origin,float time,float power,int seed){
    auto tip=[&](float f){V b=origin+V{cosf(f)*sz,0,sinf(f)*sz*.9f};b.y=level(b)+.013f;return pv(b);};
    P p=tip(a),q=tip(a+.070f);
    stroke(p+P{0,.017f*m},q+P{0,.017f*m},V{14,49,63},m*.018f,.57f*strength);
-   stroke(p,q,V{255,232,170},m*.011f,strength*R(.41,1.1));
+   stroke(p,q,V{188,214,236},m*.011f,strength*R(.41,1.1));
   }
  }
  if(time>.55f)return;
@@ -28,36 +28,23 @@ void rings(V origin,float time,float power,int seed){
   if(t<0||t>h*.201f)continue;
   V dir={v*cosf(a),h-4.9f*t,v*sinf(a)};
   V p=origin+dir*t;
-  stroke(pv(p),pv(p+(dir-up*4.9f*t)*.018f),V{255,236,193},R(.006f,.018f)*m,.92);
+  stroke(pv(p),pv(p+(dir-up*4.9f*t)*.018f),V{196,220,242},R(.006f,.018f)*m,.88);
  }
 }
-// Three terns follow offset ellipses with different turn periods and bank angles.
+// Three terns circle low over the overturned dingi, wings occasionally catching silver moonlight.
 V ternAt(int j,float t){
- float a=t-79.20f;
- float phi=j==0?3.245f+1.335f*a:j==1?.45f+1.083f*(a-1.4f):1.05f-1.51f*(a-2.7f);
- float r=j==0?3.72f:j==1?4.31f:3.25f;
- // Distinct banks and heights. The far tern climbs into view as the camera passes.
- if(j==2){phi+=.48f;r+=S(81.f,85.f,t)*1.03f;}
- if(j==1)phi+=.26f*S(81,84,t);
+ float a=t-AFTER_SHOT_T;
+ float phi=j==0?3.245f+1.335f*a:j==1?.45f+1.083f*(a-.8f):1.05f-1.51f*(a-1.4f);
+ float r=j==0?3.4f:j==1?4.0f:3.1f;
+ if(j==2){phi+=.48f;r+=S(80.f,83.f,t)*.8f;}
+ if(j==1)phi+=.26f*S(80.f,82.5f,t);
  float x=r*cosf(phi),z=(r-.63f)*sinf(phi);
- float h=1.42f+.68f*sinf(phi*.89f+.4f*j)+.37f*j+.23f*cosf(phi*2.08f);
- if(j==0)h=mix(h,.12f,bell((t-82.179f)*3.69f));
- if(j==1)h+=1.72f*bell((t-84.41f)*.91f);
- if(j==2)h+=1.52f*bell((t-85.7f)*.87f);
- if(j==1)h=mix(h,.43f,bell((t-81.40f)*2.07f));
- if(j==0){x-=5.1f*max(0.f,79.20f-t);h+=.34f*max(.0f,79.30f-t);}
- if(j==1){x+=5.48f*max(0.f,80.25f-t);h+=.41f*max(.0f,80.43f-t);}
- if(j==2){z+=6.4f*max(0.f,80.90f-t);h+=1.56f*max(0.f,80.90f-t);}
- // Follow the last tangent out of frame, with the final wing lifting over the horizon.
- float exitTime=j==0?87.32f:j==1?86.51f:86.87f;
- if(t>exitTime){
-  float d=t-exitTime,w=j==0?1.335f:j==1?1.083f:-1.51f;
-  float p=phi-d*w;
-  x=r*(cosf(p)-sinf(p)*w*d);z=(r-.63f)*(sinf(p)+cosf(p)*w*d);
-  h+=d*(j==0?2.02f:1.69f);
-  float accel=1+.232f*d*d;
-  x*=accel;z*=accel;
- }
+ float h=1.05f+.48f*sinf(phi*.89f+.4f*j)+.28f*j+.18f*cosf(phi*2.08f);
+ if(j==0)h=mix(h,.28f,bell((t-81.3f)*3.2f));
+ if(j==1)h=mix(h,.46f,bell((t-80.7f)*2.1f));
+ if(j==0){x-=4.2f*max(0.f,79.20f-t);h+=.24f*max(.0f,79.30f-t);}
+ if(j==1){x+=4.5f*max(0.f,79.60f-t);h+=.31f*max(.0f,79.75f-t);}
+ if(j==2){z+=5.0f*max(0.f,79.90f-t);h+=.96f*max(0.f,79.90f-t);}
  return boat.root+V{x,h-boat.root.y,z};
 }
 void shoal(int i,float gain){
@@ -104,18 +91,17 @@ void seaLife(){
  pen=film.c;cairo_surface_mark_dirty(film.surf);
  float m=boat.scl;
  for(int i=0;i<17;i++){
-  float gain=S(71.89f+.21f*i,75.6f+.19f*i,T)*S(89.64f,88.82f,T);
-  if(shot>=9)gain*=.10f+.27f*S(81.26f,82.71f,T)+.68f*S(83.78f+.039f*i,85.30f+.052f*i,T);
+  float gain=S(70.5f+.18f*i,79.8f+.12f*i,T)*S(86.2f,84.8f,T);
+  if(shot==9)gain*=.22f+.68f*S(79.4f+.04f*i,81.8f+.05f*i,T);
   if(gain>.001f)shoal(i,gain);
  }
- 
- V dip=ternAt(0,82.179f);dip.y=level(dip);
- rings(dip,T-82.179f,.79f,92112);
+ V dip=ternAt(0,81.3f);dip.y=level(dip);
+ rings(dip,T-81.3f,.74f,92112);
  for(int j=0;j<3;j++){
-  if(T<78.83f||T>89.85f)continue;
+  if(T<78.9f||T>83.6f)continue;
   V b=ternAt(j,T);V p=b+V{.15f,0,-.58f}*b.y;p.y=level(p);
   float fl=.72f+.23f*sin(T*17+2*j);
-  float fade=S(78.98f,79.34f,T)*S(89.8f,89.15f,T);
+  float fade=S(79.0f,79.4f,T)*S(83.55f,83.0f,T);
   V shade=V{9,29,53};
   float size=(1+.15f*b.y)*m*min(1.f,cam.sd+.12f);
   float alpha=.223f*fade*sat(1.5f-b.y*.27f);
@@ -143,16 +129,15 @@ void drawTern(int j){
  b.y+=.052f*flap*cosf(phase-.21f);
  auto coord=[&](float x,float h,float z){return pv(b+(d*x+normal*h+across*z)*scale);};
  float m=boat.scl*scale*clamp(cam.dist/(cam.dist-b.y*cam.sd),.83f,1.66f);
- bool backlit=cam.sd<.35f;
- V dark=backlit?V{39,32,51}:V{25,34,52},slate=backlit?V{95,65,75}:V{77,97,118};
- V cream=backlit?V{235,153,110}:V{249,226,186},white=backlit?V{178,115,88}:V{231,233,223};
- V border=V{255,217,132};
- float opacity=S(j==2?79.95f:78.2f,j==2?80.86f:78.86f,T);
+ V dark=V{14,20,34},slate=V{48,66,92};
+ V cream=V{188,208,232},white=V{156,178,204};
+ V border=V{214,230,248};
+ float opacity=S(j==2?79.2f:78.8f,j==2?80.0f:79.4f,T);
  float glint=S(.22f,.71f,cam.sd);
- dark=mix(V{36,30,49},V{25,34,52},glint);
- slate=mix(V{91,54,70},V{66,92,118},glint);
- cream=mix(V{236,177,119},V{255,233,187},glint);
- white=mix(V{142,85,86},V{249,247,233},glint);
+ dark=mix(V{14,20,34},V{18,26,44},glint);
+ slate=mix(V{42,58,82},V{58,82,110},glint);
+ cream=mix(V{142,168,198},V{208,224,244},glint);
+ white=mix(V{96,120,148},V{216,230,246},glint);
  auto wing=[&](float side){
   auto point=[&](float t,float rear){
    float a=.19f+.61f*flap*sinf(phase-.72f*t);
@@ -188,10 +173,10 @@ void drawTern(int j){
  oval(center+P{0,-.01f*m},.142f*m,.043f*m,ang,white,opacity);
  oval(head,.061f*m,.042f*m,ang,cream,opacity);
  oval(head+P{0,-.014f*m},.055f*m,.033f*m,ang,dark,opacity);
- polygon({coord(.163f,.031f,-.013f),coord(.268f,.008f-.078f*dip,0),coord(.163f,.001f,.018f)},rgb(0xf89426),opacity);
+ polygon({coord(.163f,.031f,-.013f),coord(.268f,.008f-.078f*dip,0),coord(.163f,.001f,.018f)},rgb(0x4b5568),opacity);
  wing(-far);
 }
 void wings(){
- if(T<72.75f||T>89.78f)return;
+ if(T<78.8f||T>83.6f)return;
  for(int i:{2,1,0})drawTern(i);
 }

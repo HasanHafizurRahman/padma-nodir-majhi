@@ -17,7 +17,7 @@ O=Path('audio/stems');O.mkdir(exist_ok=True)
 c=Path('clock.h').read_text()
 def edges(name):return list(map(int,re.search(name+r'\[\]=\{(.*?)\}',c)[1].split(',')))
 ed,wr=edges('ed'),edges('world')
-assert ed[-1]==1320
+assert ed[-1]==1314
 def cut(src):
  x=blank()
  pads=[0,.21,.0,.29,.162,.136,.15,.18,.42,.18,.192,0]

@@ -106,12 +106,12 @@ void finish(){
 #include "return.h"
 #include "morning.h"
 void beauty(bool full){
- if(T>=66.5f){morning();return;}
+ if(T>=AFTERMATH_T){morning();return;}
  heavens();
  if(T>=29){
   flareSky();
   stormCraft();
-  if(full && (T>56.79f && T<58.41f || T>61.022f && T<63.53f)){
+  if(full && (T>56.79f && T<58.41f || T>61.022f && T<63.05f)){
     // A continuous exposure of the loose limbs. Keep the water, rain and
     // distant cloud field stable for the shutter interval. Average premultiplied colours.
     float base=T;

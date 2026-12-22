@@ -1,16 +1,6 @@
 #include "bank.h"
 void expose(int i,bool full){
  prep(i);beauty(full);
- if(i>=1219&&i<1297&&full){
-   auto base=film.p;
-   float v=S(1219,1231,i)*S(1297,1282,i);
-   T+=.018f*v;cam.setup(T);boat.setup();props.clear();pen=props.c;
-   beauty(false);
-   for(int k=0;k<W*H;k++){
-     u32 a=base[k],b=film.p[k];
-     film.p[k]=(a&b)+(((a^b)&0xfefefefeu)>>1);
-   }
- }
  raw(film);
 }
 int main(int argc,char** argv){

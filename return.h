@@ -9,15 +9,14 @@ V silverAt(float t){
   x=2.244f+.161f*sinf(6.8f*a)-2.13f*S(0,1.88f,a)-.99f*S(1.83f,2.47f,a);
   z=-2.155f-.32f*sinf(a*4.95f)+1.17f*S(0,1.63f,a)-4.51f*S(1.77f,2.63f,a);
  }else{
-  // Hold briefly below the idle float, then follow the first widening ring.
-  float a=t-81.75f;
-  float theta=2.13f*(a-1.43f)+2.91f;
-  x=mix(-2.9f,1.61f,S(-.25f,1.84f,a))+.53f*cosf(theta)*S(.4f,1.66f,a);
-  z=-1.55f-.416f*sinf(theta)-.21f*sin(1.81*a);
-  x-=.39f*bell((a-1.045f)*3.58f);
-  x-=3.6f*S(3.65f,5.59f,a);z-=1.1f*S(3.27f,4.76f,a);
+  // Return to the exact disappearance coordinates beneath the floating rope and linger quietly.
+  float a=t-AFTER_SHOT_T;
+  float arrive=S(.25f,2.35f,a);
+  float drift=.12f*sinf(a*1.7f)*arrive;
+  x=mix(-1.85f,1.02f,arrive)+drift;
+  z=mix(-2.45f,-1.18f,arrive)+.09f*cosf(a*1.3f)*arrive;
  }
- V anchor=bq(x,0,shot==10?-z:z);
+ V anchor=bq(x,0,shot==9?-z:z);
  anchor.y=mix(anchor.y,level(anchor),.86f);
  return anchor;
 }
@@ -35,9 +34,8 @@ P turnAt(float t){
 }
 void littleLife(){
  float m=boat.scl;
- bool dusk=shot<=2;
- if(shot!=0&&shot!=2&&shot!=10&&shot!=1)return;
- float k=shot==0?1-S(.69f,1.53f,T):shot==2?S(splashT,splashT+.13f,T)*S(21.89f,21.34f,T):shot==10?S(81.75f,82.26f,T)*S(87.63f,86.09f,T):0.f;
+ if(shot!=0&&shot!=2&&shot!=9&&shot!=1)return;
+ float k=shot==0?1-S(.69f,1.53f,T):shot==2?S(splashT,splashT+.13f,T)*S(21.89f,21.34f,T):shot==9?S(79.35f,79.95f,T)*S(83.48f,83.05f,T):0.f;
  if(shot==2||shot==1){
   Rnd seeds{3665};
   float a=1.09f*S(13.78f,17.14f,T);
@@ -59,7 +57,8 @@ void littleLife(){
  P tip=turnAt(T),v=turnAt(T+.027f)-turnAt(T-.027f);
  P side=v.normal(),f=side.normal()*-1;
  float th=T*17.9f;
- float leap=shot==10?S(flightIn,flightIn+.067f,T)*S(flightOut,flightOut-.092f,T):0;
+ // Quiet moonlit return in J (no upbeat sunny leap).
+ float leap=0.f;
  if(leap>0){
    V a=skipAt(T);float h=a.y-level(a);a.y=level(a);
    P q=pv(a),d=f*(body*.43f);
@@ -76,13 +75,10 @@ void littleLife(){
  for(int i=150;i>=0;i--){
   float age=r(0,.929f);
   P b=turnAt(T-age);
-  if(shot==10&&T-age>=flightIn&&T-age<=flightOut){
-   V q=skipAt(T-age);q.y=level(q);b=pv(q);
-  }float w=(.024f+.11f*age)*m;
+  float w=(.024f+.11f*age)*m;
   P l=b+P{r(-1,1)*w,r(-1,1)*w*cam.sd};
   float amp=.24f+.76f*sq(sinf(r(0,6.28f)+7.8f*T));
   float g=k*amp*sq(1-age/.95f)*S(.02f,.14f,age);
-  if(shot==10)g*=1-.97f*S(flightIn,flightIn+.066f,T-age)*S(flightOut,flightOut-.061f,T-age);
   if(shot==2)g*=S(splashT,splashT+.045f,T-age);
   glow(film,l,5.1f*U,4.2f*U,V{38,65,76}*g);
   glow(film,l,.135f*m,.11f*m,(shot==0?V{4,31,42}:V{4,24,32})*g,4);
@@ -109,41 +105,16 @@ void littleLife(){
  V pos=silverAt(T);
  V travel=(silverAt(T+.032f)-silverAt(T-.032f));travel.y=0;
  float wetting=0;
- if(shot==10){
-    float d=(T-flightIn)/(flightOut-flightIn);
-    float ramp=S(-.16f,.068f,d)*S(1.14f,.915f,d);
-    V v=skipAt(flightOut)-skipAt(flightIn);
-    v.y=4.905f*sq(flightOut-flightIn)*(1-2*d);
-    travel=mix(travel.unit(),v.unit(),ramp);
-    if(d>=0&&d<=1)pos=skipAt(T);
-    wetting=S(.4f,.0f,abs(d-.045f))+S(.25f,.0f,abs(d-.98f));
- }
- // A light cross-current and roll put the silver flank in and out of view.
+ // A light cross-current and roll put the silver flank and amber tail gently in view.
  V fore=travel.unit();
- float bend=.68f+.26f*sin(T*4.8f)+.23f*leap;
+ float bend=.68f+.26f*sin(T*4.8f);
  float bank=.28f*sinf(T*5.46f)+.12f;
- if(shot==10)bank+=.52f*leap;
  if(shot==0)bank-=.19f;
  if(shot==2)bank+=.43f*S(splashT+.6f,splashT,T);
  clay.begin(false,3);
- RiverFish fish;fish.setup(pos,fore,Y,body/m,th,bend,bank,leap,1);
+ RiverFish fish;fish.setup(pos,fore,Y,body/m,th,bend,bank,0.f,1);
  fish.paint();
- clay.finish(film, k*(.72f+.28f*leap-.078f*wetting));
+ clay.finish(film, k*.82f);
  pen=film.c;
- if(shot==10){
-   // Gravity-driven beads. A leading shiver at take-off, then a directional fan.
-   Rnd rr{399261};
-   for(int s=0;s<=1;s++){
-     float at=s?flightOut:flightIn;
-     V a=skipAt(at);a.y=level(a);
-     for(int j=0;j<79;j++){
-       float t=T-at-rr(-.021,.089),u=rr(-.38,.73),v=rr(.19,1.92),w=rr(-.86,.76),scale=rr(.004,.015);
-       if(t<0||t>.5f)continue;
-       V b=a+V{u*t,(v-4.905f*t)*t,w*t};
-       if(b.y<level(b))continue;
-       stroke(pv(b),pv(b+V{u,v-9.81f*t,w}*.012f),V{255,233,186},scale*m,rr(.43,.84));
-     }
-   }
- }
  film.flush();
 }

@@ -7,9 +7,10 @@ os.chdir(here)
 work=Path(os.getenv('SHOT_DIR','renders'))
 work.mkdir(exist_ok=True)
 from edit import chunks
-cuts=[a for a,b in chunks]+[1320]
+END=max(b for _,b in chunks)
+cuts=[a for a,b in chunks]+[END]
 lo=int(os.getenv('FROM','0'))
-hi=int(os.getenv('UNTIL','1320'))
+hi=int(os.getenv('UNTIL',str(END)))
 def shot(arg):
  v,a,b=arg
  dst=work/f'{v}-{a}.mp4'
@@ -25,7 +26,7 @@ def shot(arg):
  print(dst,round(time.monotonic()-lo,1),flush=True)
 jobs=[(v,a,b) for a,b in chunks for v in [0,1] if lo<=a<hi]
 with ThreadPoolExecutor(int(sys.argv[1]) if len(sys.argv)>1 else 7) as pool: list(pool.map(shot,jobs))
-if hi<1320 or os.getenv('NOJOIN'):sys.exit(0)
+if hi<END or os.getenv('NOJOIN'):sys.exit(0)
 for v,name in enumerate(['Landscape','Portrait']):
  lst=work/f'{v}.txt'
  lst.write_text(''.join("file '%d-%d.mp4'\n"%(v,a) for a in cuts[:-1]))

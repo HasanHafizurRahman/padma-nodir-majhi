@@ -9,7 +9,7 @@ void roughRiver(){
  const float xs=boat.root.x,zs=boat.root.z;
  float cyaw=cosf(boat.yaw),syaw=sinf(boat.yaw);
  float keyPos=cam.sky?(shot==3?.36f:.617f):.459f;
- float reach=shot==7?S(60.96,61.41,T)*S(63.62,62.91,T):0;
+ float reach=shot==7?S(60.96,61.41,T):0;
  float room=shot==6?S(56.38,57.45,T)*S(59.4,58.21,T):0;
  float pass=.15f+.85f*S(31,41,T);
  float az=1.f/(.204f+.38f*force);
@@ -91,10 +91,11 @@ void roughRiver(){
    // during the brief reach even when the lens is far above the river.
    if(room+reach>0){
     float lean=shot==7?strokeOut(T):0.f;
-    float area=bell((a-.59f-.43f*lean)*.49f)*bell((b+2.93f-1.25f*lean)*.46f);
-    float soft=sat((room*.82f+reach)*area);
-    water=mix(water,V{96,139,155}+V{28,34,43}*(edge+.38f*mottle),soft*.77f);
-    water+=V{19,21,24}*soft;
+    float cxSpot=shot==7?.98f:.59f,czSpot=shot==7?1.45f:2.93f;
+    float area=bell((a-cxSpot-.32f*lean)*.44f)*bell((b+czSpot-.65f*lean)*.42f);
+    float soft=sat((room*.82f+reach*.88f)*area);
+    water=mix(water,V{72,108,136}+V{22,30,42}*(edge+.38f*mottle),soft*.72f);
+    water+=V{14,20,28}*soft;
    }
    if(cam.sky){
     float shroud=bell((i/float(W)-keyPos)*3.f);

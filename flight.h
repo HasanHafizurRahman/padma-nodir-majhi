@@ -39,7 +39,7 @@ void bottomHull(){
  auto body=[](float u,float theta){
   float w=widthAt(u),r=max(0.f,sinf(theta));
   float y=board(u)-(.526f+.033f*fabsf(u))*r;
-  if(T>=66.5f)y+=(.263f*sq(u/2.4f)*sq(u/2.4f)-.042f*u-.063f)*r;
+  if(T>=AFTERMATH_T)y+=(.263f*sq(u/2.4f)*sq(u/2.4f)-.042f*u-.063f)*r;
   return bq(u*(1-.094f*r),y,w*cosf(theta));
  };
  for(int j=0;j<40;j++)for(int k=0;k<16;k++){
@@ -50,29 +50,30 @@ void bottomHull(){
   float light=.44f+.45f*cosf(a-1.12f+boat.roll)+.11f*sinf(k*34.1f);
   V c=block?V{52,66,81}+V{32,36,40}*light:V{9,12,17}+V{45,34,29}*light;
   if(k==8||k==7)c+=V{16,12,5};
-  if(T>=66.5f){
+  if(T>=AFTERMATH_T){
+   // Dark indigo moonlit aftermath: wet charcoal planks with cold silver rim sheen.
    float key=bell((a-1.31f)*1.5f);
-   float plank=.55f+.27f*sinf(57*k)+.16f*sinf(17*k+x*2.4f);
-   float sun=shot==8?.77f:.42f+.58f*S(.19f,.74f,cam.sd);
-   c=V{28,20,29}+V{54,34,19}*(plank*sun)+V{59,43,35}*(key*sun);
-   c+=V{29,38,43}*bell((a-2.36f)*3.41f);
+   float plank=.52f+.25f*sinf(57*k)+.16f*sinf(17*k+x*2.4f);
+   float moonLit=shot==8?.55f:.38f+.56f*S(.16f,.74f,cam.sd);
+   c=V{8,13,24}+V{14,22,36}*(plank*moonLit)+V{26,40,58}*(key*moonLit);
+   c+=V{18,30,46}*bell((a-2.36f)*3.41f);
    float rim=bell((a-2.357f)*10.3f);
-   float glint=.48f+.37f*n2(x*3.2f+k*.32f,.052f*T)+.15f*n2(x*14.5f,k*.72f);
-   c+=V{81,49,19}*(glint*rim);
-   c+=V{14,16,19}*(glint-.46f);
-   if(k==8||k==7)c+=V{21,16,8};
+   float glint=.44f+.36f*n2(x*3.2f+k*.32f,.052f*T)+.15f*n2(x*14.5f,k*.72f);
+   c+=V{94,126,158}*(glint*rim*moonLit);
+   c+=V{8,12,18}*(glint-.46f);
+   if(k==8||k==7)c+=V{10,16,24};
    if(k==10||k==4)c=c*.7f;
-   if(k>6&&x>1.5&&x<1.93)c+=V{91,85,68}*(.8f+.20f*sinf(k*27+x*13));
-   if(shot>=9)c=c*(.64f+.36f*S(.15f,.61f,cam.sd));
+   if(k>6&&x>1.5&&x<1.93)c+=V{52,66,82}*(.75f+.20f*sinf(k*27+x*13));
+   if(shot>=9)c=c*(.68f+.32f*S(.15f,.61f,cam.sd));
   }
-  if(k>11&&x>1.63&&x<2.11)c+=V{78,72,59}*(.91f+.29f*sinf(k*27+x*13));
-  if(T>=66.5f)c=mix(c,cam.sky?V{101,69,71}:V{49,78,96},under*.56f);
+  if(k>11&&x>1.63&&x<2.11)c+=V{64,74,86}*(.85f+.25f*sinf(k*27+x*13));
+  if(T>=AFTERMATH_T)c=mix(c,V{16,32,54},under*.64f);
   else c=mix(c,V{39,71,90},under*.72f);
   quads.push_back({pv(l),pv(body(x+.12f,a)),pv(r),pv(body(x,b)),depth,c,light,{l,body(x+.12f,a),r,body(x,b)}});
  }
  sort(quads.begin(),quads.end(),[](Quad a,Quad b){return a.z>b.z;});
  for(auto q:quads){
-  if(T>=66.5f||T>=59.14f){
+  if(T>=AFTERMATH_T||T>=59.14f){
     // Clip each strake at the moving local waterline before projection.
     V v[10];int count=0;
     auto waterline=[](V a){return a.y-level(a)+(T<60?.55f*(1-S(59.14,59.98,T)):0.f);};
@@ -89,9 +90,9 @@ void bottomHull(){
      if(!j)endP(q.col,1.14f);else fillP(q.col);
     }
     if(clipped)continue;
-    stroke(q.a,q.b,rgb(0x221625),.0097f*m,.71);
-    stroke(mix(q.a,q.d,.21),mix(q.b,q.c,.19),V{235,187,127},m*.0055f,.47f);
-    stroke(mix(q.a,q.d,.54),mix(q.b,q.c,.58),V{31,21,34},m*.005f,.46f);
+    stroke(q.a,q.b,rgb(0x121926),.0097f*m,.71);
+    stroke(mix(q.a,q.d,.21),mix(q.b,q.c,.19),V{146,176,204},m*.0055f,.42f);
+    stroke(mix(q.a,q.d,.54),mix(q.b,q.c,.58),V{14,19,28},m*.005f,.46f);
     continue;
   }
   moveP(q.a);lineP(q.b);lineP(q.c);lineP(q.d);cairo_close_path(pen);endP(q.col,1.32);
@@ -134,7 +135,16 @@ void stormCraft(){
  oar();
  fisherman();swim();
  P f=mix(cork(),pv(freeFloat()),S(57.18,58.67,T));
- curve(rim(1.71,.03),rim(1.61,.06),f+P{0,-.063f}*m,f,rgb(0xa1875a),m*.018f);
+ if(T>=60.f){
+  // Wet tether line snaps straight and taut when he grips it, then goes slack after he vanishes.
+  float ten=ropeTension(T);
+  V ropeCol=mix(rgb(0x8a7d66),rgb(0xd4dde5),.45f*ten);
+  for(int k=0;k<12;k++){
+   stroke(pv(ropePoint(k/12.f,T)),pv(ropePoint((k+1)/12.f,T)),ropeCol,m*(.019f-.004f*ten),.92f);
+  }
+ }else{
+  curve(rim(1.71,.03),rim(1.61,.06),f+P{0,-.063f}*m,f,rgb(0xa1875a),m*.018f);
+ }
  oval(f,.105f*m,.149f*m,-.43,rgb(0x3c2422));
  oval(f,.091f*m,.134f*m,-.43,rgb(0xd89436));
  oval(f+P{-.017,-.043}*m,.075f*m,.082f*m,-.43,rgb(0xf3c068));

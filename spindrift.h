@@ -75,11 +75,13 @@ void streaks(){
  wash(hit-.052f,1.108f,-2.657f,.46f,.581f,.73f,.62f,422,43270,false);
  wash(58.786f,-.44f,-.17f,1.62f,.67f,.37f,.77f,841,20165,true);
  wash(59.084f,.689f,-.28f,1.16f,.53f,.34f,.63f,402,9180,true);
- burst(61.188f,surface(.61,-2.97),146,.44,.423,81877);
- burst(62.04f,surface(.54,-2.07),98,.31,.31,41178);
- burst(62.57f,surface(1.38,-1.21),179,.41,.36,17322);
- burst(62.78f,surface(1.02,-1.59),248,.61,.55,41454);
- burst(63.21f,surface(.63,-2.58),262,.72,.54,3472);
+ burst(61.15f,surface(.86,-1.96),146,.44,.423,81877);
+ burst(61.56f,ropeGrab(61.56f),124,.36,.34,41178);
+ burst(62.38f,surface(1.18,-1.25),248,.66,.58,41454);
+ burst(62.78f,surface(.98,-1.48),192,.48,.42,17322);
+ // Passing swells break gently across the empty spot during the 4 s overhead hold (no swimmer).
+ burst(63.95f,surface(.92,-1.62),112,.38,.32,3472);
+ burst(65.58f,surface(1.06,-1.42),96,.34,.28,5512);
  if(wet>0){
   // Animated rain rings and small crowns are projected onto the rippled surface.
   float protect=S(56.11,57.11,t)*(1-S(58.24,58.96,t));

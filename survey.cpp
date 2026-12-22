@@ -15,7 +15,7 @@ int main(){
    for(int i=in4c[s];i<out4c[s];i++,index++){
     frame=i;T=playtime(i);cam.setup(T);force=heave(T);
     swell.update(T);if(T>=29)bigW.update(T);
-    if(T>=29&&T<66.5){crossW.update(T);surf.update(true);}
+    if(T>=29&&T<AFTERMATH_T){crossW.update(T);surf.update(true);}
     boat.setup();auditPose(index,v);P tip[2];int j=0;
     for(float x:{-2.4f,2.4f}){
      P p=tip[j++]=rim(x);
@@ -23,9 +23,8 @@ int main(){
     }
     P body{-1,-1},hand{-1,-1},bob{-1,-1};
     if(T>=57.04&&T<=hit+.08){act.pose();body=pv(act.head);}
-    if(T>61.03&&T<63.62){
-      float r=S(61.59,62.29,T)*(1-S(62.7,63.53,T)),u=S(61.03,61.56,T)*(1-S(62.96,63.62,T));
-      body=pv(swimPosition());hand=pv(stretch());bob=pv(freeFloat());
+    if(T>61.03&&T<63.04){
+      body=pv(swimPosition());hand=pv(stretch());bob=pv(ropeGrab(T));
     }
     float l=100,h=-100;
     for(int x=-14;x<15;x++)for(int z=-17;z<17;z++){

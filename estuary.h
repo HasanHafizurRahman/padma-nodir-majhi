@@ -1,10 +1,10 @@
 // A school forming a broken double spiral. All tracks are projected into the same
 // river plane. The shaft of morning light remains above the drifting wood.
 void silverTurn(){
- float t=T-85.1f;
+ float t=T-AFTER_SHOT_T;
  float m=boat.scl;
- float reveal=S(84.95,88.88,T),deck=S(81.75,83.57,T);
- if(T<=81.75)return;
+ float reveal=S(AFTER_SHOT_T,82.8f,T),deck=S(AFTER_SHOT_T,81.4f,T);
+ if(T<=AFTER_SHOT_T)return;
  int w=W/4+2,h=H/4+2;
  vector<V> field(w*h);
  for(int j=0;j<h;j++){
@@ -30,8 +30,8 @@ void silverTurn(){
    float channel=bell((r-1.76f-.41f*n)*.78f)*(.661f+.53f*f+.43f*v);
    V foam=V{10,48,48}*(channel*pool)+V{12,87,92}*(arm*gain);
    foam+=V{63,132,136}*(fleck*gain*(.45f+.48f*f+.71f*v));
-   foam+=V{231,137,48}*(gain*(.19f+.72f*fleck)*S(-.42f,.64f,a+v));
-   foam+=V{7,31,48}*(.21f+.53f*n);
+   foam+=V{94,142,178}*(gain*(.18f+.56f*fleck)*S(-.42f,.64f,a+v));
+   foam+=V{7,26,48}*(.21f+.53f*n);
    field[j*w+i]=foam;
   }
  }
@@ -55,7 +55,7 @@ void silverTurn(){
  // Scales catch the light in sequence. They form narrow streamers and more distant speckle.
  pen=film.c;cairo_surface_mark_dirty(film.surf);
  Rnd r{774733};
- float emergence=S(84.79f,86.63f,T);
+ float emergence=S(79.4f,82.1f,T);
  for(int i=0;i<5900;i++){
    int arm=i%2;
    float shift=r(.48f,1.4f),toss=r(-1,1),distr=r(-1,1);
@@ -74,8 +74,8 @@ void silverTurn(){
    P center=pv(pos);
    if(center.x<-29||center.x>W+29||center.y<-29||center.y>H+29)continue;
    float sparkle=sq(.5f+.5f*sinf(t*flutter+noise));
-   V tint=mix(V{105,216,238},V{255,255,202},amp);
-   if((arm&&light>.47f)||light>.82f)tint=V{268,176,79};
+   V tint=mix(V{88,162,198},V{214,228,244},amp);
+   if((arm&&light>.55f)||light>.86f)tint=V{168,204,228};
    if(i%3==1&&i<3700){
      P dir=pv(pos+front*size)-center;
      P side=dir.normal()*size*m;
