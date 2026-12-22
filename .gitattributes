@@ -1,0 +1,9 @@
+# Preserve exact byte contents so SHA256SUMS verifies cleanly on all platforms.
+# Shell scripts and source files remain LF; CSVs produced by Python csv.writer keep their exact bytes.
+* -text
+
+# Explicit binary media types
+*.wav binary
+*.flac binary
+*.mp4 binary
+*.m4a binary

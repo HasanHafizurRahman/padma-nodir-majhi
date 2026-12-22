@@ -1,0 +1,234 @@
+{
+  "Portrait": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "frames": 1200,
+    "duration": 50,
+    "fast_start": true,
+    "color": "BT.709",
+    "audio": "AAC stereo 48 kHz",
+    "pairs_checked_at_native_size": [
+      1199
+    ],
+    "repeated_frames": 0,
+    "last_frame_mean": 0.0,
+    "largest_transitions": [
+      132,
+      381,
+      496,
+      600,
+      636,
+      696,
+      750,
+      751,
+      755,
+      828,
+      894,
+      936
+    ],
+    "decoded_proxy": "d4f19b2ae5f74057011ed0167cb344a9badde46b1a2f4089c554b3a606263324",
+    "stereo": {
+      "LUFS": -16.0,
+      "dBTP": -2.4
+    },
+    "mono": {
+      "LUFS": -19.7,
+      "dBTP": -2.5
+    },
+    "decoded_audio": "d02dbba464391af8d74d4850c0f4f91a47cc46815260e4df8ef0bc66d0f55844",
+    "mono_loss_dB": -0.747,
+    "tap_seconds": [
+      0.7088,
+      1.0911,
+      44.9678,
+      45.3412
+    ],
+    "edit_discontinuities": [
+      0.015884,
+      0.007254,
+      0.005016,
+      0.008275,
+      0.009579,
+      0.005612,
+      0.000731,
+      0.000638,
+      0.005729,
+      0.012272
+    ],
+    "bright_luma_over_253_percent": 0.000289
+  },
+  "Landscape": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 1200,
+    "duration": 50,
+    "fast_start": true,
+    "color": "BT.709",
+    "audio": "AAC stereo 48 kHz",
+    "pairs_checked_at_native_size": [],
+    "repeated_frames": 0,
+    "last_frame_mean": 0.0,
+    "largest_transitions": [
+      132,
+      381,
+      496,
+      600,
+      635,
+      636,
+      638,
+      639,
+      696,
+      828,
+      894,
+      936
+    ],
+    "decoded_proxy": "f928a1cbda7f03b3bb4bdc6e9b8a00a551862f7ac6fd4770c2be6ca9a5b565f4",
+    "stereo": {
+      "LUFS": -16.0,
+      "dBTP": -2.4
+    },
+    "mono": {
+      "LUFS": -19.7,
+      "dBTP": -2.5
+    },
+    "decoded_audio": "d02dbba464391af8d74d4850c0f4f91a47cc46815260e4df8ef0bc66d0f55844",
+    "mono_loss_dB": -0.747,
+    "tap_seconds": [
+      0.7088,
+      1.0911,
+      44.9678,
+      45.3412
+    ],
+    "edit_discontinuities": [
+      0.015884,
+      0.007254,
+      0.005016,
+      0.008275,
+      0.009579,
+      0.005612,
+      0.000731,
+      0.000638,
+      0.005729,
+      0.012272
+    ],
+    "bright_luma_over_253_percent": 0.000394
+  },
+  "Portrait_ASMR": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "frames": 1200,
+    "duration": 50,
+    "fast_start": true,
+    "color": "BT.709",
+    "audio": "AAC stereo 48 kHz",
+    "pairs_checked_at_native_size": [
+      1199
+    ],
+    "repeated_frames": 0,
+    "last_frame_mean": 0.0,
+    "largest_transitions": [
+      132,
+      381,
+      496,
+      600,
+      636,
+      696,
+      750,
+      751,
+      755,
+      828,
+      894,
+      936
+    ],
+    "decoded_proxy": "d4f19b2ae5f74057011ed0167cb344a9badde46b1a2f4089c554b3a606263324",
+    "stereo": {
+      "LUFS": -18.0,
+      "dBTP": -2.4
+    },
+    "mono": {
+      "LUFS": -21.3,
+      "dBTP": -2.4
+    },
+    "decoded_audio": "e3ad5ea8a22bb3fafaaa819bf6b0daa66150f3152d95b35581ca8701d54c05e5",
+    "mono_loss_dB": -0.261,
+    "tap_seconds": [
+      0.7175,
+      1.0922,
+      44.9678,
+      45.3412
+    ],
+    "edit_discontinuities": [
+      0.005676,
+      0.006779,
+      0.003448,
+      0.003372,
+      0.005226,
+      0.007357,
+      0.001031,
+      0.000927,
+      0.003596,
+      0.001266
+    ],
+    "bright_luma_over_253_percent": 0.000289
+  },
+  "Landscape_ASMR": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 1200,
+    "duration": 50,
+    "fast_start": true,
+    "color": "BT.709",
+    "audio": "AAC stereo 48 kHz",
+    "pairs_checked_at_native_size": [],
+    "repeated_frames": 0,
+    "last_frame_mean": 0.0,
+    "largest_transitions": [
+      132,
+      381,
+      496,
+      600,
+      635,
+      636,
+      638,
+      639,
+      696,
+      828,
+      894,
+      936
+    ],
+    "decoded_proxy": "f928a1cbda7f03b3bb4bdc6e9b8a00a551862f7ac6fd4770c2be6ca9a5b565f4",
+    "stereo": {
+      "LUFS": -18.0,
+      "dBTP": -2.4
+    },
+    "mono": {
+      "LUFS": -21.3,
+      "dBTP": -2.4
+    },
+    "decoded_audio": "e3ad5ea8a22bb3fafaaa819bf6b0daa66150f3152d95b35581ca8701d54c05e5",
+    "mono_loss_dB": -0.261,
+    "tap_seconds": [
+      0.7175,
+      1.0922,
+      44.9678,
+      45.3412
+    ],
+    "edit_discontinuities": [
+      0.005676,
+      0.006779,
+      0.003448,
+      0.003372,
+      0.005226,
+      0.007357,
+      0.001031,
+      0.000927,
+      0.003596,
+      0.001266
+    ],
+    "bright_luma_over_253_percent": 0.000394
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "landscape": {
+    "nearest_palm_to_float_centres_px": 35.75,
+    "nearest_frame": 858,
+    "match_cut_offset_px": {
+      "stern": 4.64,
+      "boat": 3.22,
+      "bow": 8.62
+    },
+    "largest_sampled_near_boat_height_range_m": {
+      "opening": 0.054,
+      "oar": 1.389,
+      "capsize": 2.223,
+      "after_knocks": 0.138
+    },
+    "highest_eye_m": 68.87,
+    "whole_boat_inside_frame": true,
+    "last_two_knocks_f": [
+      1079,
+      1088
+    ]
+  },
+  "portrait": {
+    "nearest_palm_to_float_centres_px": 34.98,
+    "nearest_frame": 858,
+    "match_cut_offset_px": {
+      "stern": 2.35,
+      "boat": 4.7,
+      "bow": 6.37
+    },
+    "largest_sampled_near_boat_height_range_m": {
+      "opening": 0.054,
+      "oar": 1.389,
+      "capsize": 2.223,
+      "after_knocks": 0.138
+    },
+    "highest_eye_m": 89.64,
+    "whole_boat_inside_frame": true,
+    "last_two_knocks_f": [
+      1079,
+      1088
+    ]
+  }
+}

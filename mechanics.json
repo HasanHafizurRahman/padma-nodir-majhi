@@ -1,0 +1,48 @@
+{
+  "landscape": {
+    "pose_frames": 862,
+    "max_length_error_mm": 0.051,
+    "where": [
+      843,
+      "knee0"
+    ],
+    "largest_paddle_contact_error_mm": 0.002,
+    "paddle_peak_frame": 500,
+    "palm_to_catch_centre_max_m": 0.065,
+    "palm_to_released_fish_centre_max_m": 0.09,
+    "min_fish_centre_edge_margin_px": 372.26,
+    "closest_palm_float_centres_px": 35.75,
+    "closest_frame": 858,
+    "first_frames_below_water": {
+      "hand1": 788,
+      "hand0": 789,
+      "head": 790,
+      "hip": 791,
+      "foot0": 793,
+      "foot1": 794
+    }
+  },
+  "portrait": {
+    "pose_frames": 862,
+    "max_length_error_mm": 0.051,
+    "where": [
+      843,
+      "knee0"
+    ],
+    "largest_paddle_contact_error_mm": 0.002,
+    "paddle_peak_frame": 500,
+    "palm_to_catch_centre_max_m": 0.065,
+    "palm_to_released_fish_centre_max_m": 0.09,
+    "min_fish_centre_edge_margin_px": 123.51,
+    "closest_palm_float_centres_px": 34.98,
+    "closest_frame": 858,
+    "first_frames_below_water": {
+      "hand1": 788,
+      "hand0": 789,
+      "head": 790,
+      "hip": 791,
+      "foot0": 793,
+      "foot1": 794
+    }
+  }
+}
