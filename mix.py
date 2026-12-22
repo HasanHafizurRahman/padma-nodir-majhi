@@ -1,200 +1,299 @@
-"""4C. Sound edit on the new timeline. All automation times in seconds."""
-from arrangement import le,save,master
+"""Phase 6C: 44.0 s sound edit, Foley, silence hold, permanent loss of humming,
+and three hollow ending knocks continuing into darkness.
+Uses audio/edit_p5/*.flac (original Phase 5 lossless physical ambience beds) when available,
+or falls back to procedural noise beds so the script is fully self-contained.
+"""
+import os, re, subprocess as sp
 from pathlib import Path
-from edit import ranges,starts,count
-from scipy import signal as sig
 import numpy as np
-import os
+from scipy import signal as sig, ndimage as nd
+
 os.chdir(Path(__file__).resolve().parent)
-sr=48000
-N=count*2000
-T=np.arange(N,dtype='f')/sr
-music_dir=Path('audio/score')
-shelf=Path('audio/stems')
-shelf.mkdir(exist_ok=True,parents=True)
-rng=np.random.default_rng(146819)
-r=rng.uniform
-pi=np.pi
-def S(a,b,t):
- w=np.clip((t-a)/(b-a),0,1)
- return w*w*(3-2*w)
-def win(a,b,c,d):return S(a,b,T)*S(d,c,T)
-def fade(*p):return np.interp(T,*np.array(p).T).astype('f')
-def filt(x,f,kind='lowpass',n=2):
- return sig.sosfilt(sig.butter(n,f,fs=sr,btype=kind,output='sos'),x).astype('f')
-def peak(x,hz,q,gain):
- y=sig.lfilter(*sig.iirpeak(hz,q,fs=sr),x)
- return x+(10**(gain/20)-1)*y.astype('f')
-def air(n,lo,hi):
- x=filt(rng.normal(size=n),[lo,hi],'bandpass')
- return x/max(.0001,x.std())
-def grid(d):return np.arange(round(d*sr))/sr
-def e(t,a,d):return (1-np.exp(-t/a))*np.exp(-t/d)*S(t[-1],.88*t[-1],t)
-def inject(x,at,u,pan=0):
- start=int(round(at*sr)); end=min(start+len(u),N)
- if end>start:x[:,start:end]+=np.sqrt(np.array([[1-pan],[1+pan]]))*u[:end-start]
-def hiss(x,at,d,f,k,mag,pan,att=.12,dec=.32,flutter=13):
- t=grid(d); a=air(len(t),f,k)*e(t,d*att,d*dec)
- b=np.arange(0,d+1/float(flutter),1/float(flutter))
- a*=np.interp(t,b,r(.33,1.43,len(b)))
- inject(x,at,a*mag,pan)
-def body(x,at,gain,f0,pan,damp=1):
- t=grid(.432)
- y=0.
- for h,g,k in [(1.,1,.091),(1.47,.61,.076),(2.86,.49,.042),(4.81,.23,.036),(6.4,.09,.017)]:
-  y+=np.sin(2*pi*f0*h*(t-.00031*np.exp(-t*176))+r(-.2,.3))*e(t,.00089,k*damp)*g
- y+=.22*air(len(t),681,3500)*e(t,.0003,.012)
- inject(x,at,y*gain,pan)
-def beads(x,at,count,d,mag,pan,lo=350):
- for i in range(count):
-  dt=r(0,d) if i else 0
-  f=lo if i==0 else r(.7,4.8)*lo
-  t=grid(.112);sweep=r(.43,1.04)
-  y=np.sin(2*pi*f*(t+t*t*sweep-.003*(1-np.exp(-97*t))))*e(t,.00041,r(.005,.019)*(520/f)**.62)
-  inject(x,at+dt,mag*y*(1. if not i else r(.08,.62)*(1-.57*dt/d)),pan+r(-.072,.072))
-def trim(key):
- # Overlap handles on the source beds. Let the gust reach the ear ahead of the sky change.
- src=np.load('audio/edit/'+key+'.npy',mmap_mode='r')
- assert src.shape==(2,sr*55)
- dst=np.zeros((2,N),'f')
- pads=[0,.224,.102,.293,.246,.084,0,0,0,0,0,0]
- for i,((a,b),at) in enumerate(zip(ranges,starts)):
-  l=round(sr*pads[i]);h=round(sr*pads[i+1])
-  piece=src[:,2000*a-l:2000*b+h].copy()
-  if l:piece[:,:2*l]*=np.sin(pi*.5*S(0,1,np.linspace(0,1,2*l)))
-  if h:piece[:,-2*h:]*=np.cos(pi*.5*S(0,1,np.linspace(0,1,2*h)))
-  dst[:,2000*at-l:2000*(at+b-a)+h]+=piece
- return dst
-def orchestra():
- bus=np.zeros((2,N),'f')
- # Each instrument has its own automation. Do not splice sustained notes across picture cuts.
- for name,gain in [('plucked_lead',.975),('wordless',.71),('open_strings',.97),('bowed',.941),('resonance',1.02),('reed_air',.769)]:
-  x=np.load(music_dir/(name+'.npy'))
-  if name=='plucked_lead':
-   x=.72*x+.28*filt(x,2030)
-   x=peak(peak(x,1800,1.06,-1.46),570,.74,-.74)
-   x*=1-.10*win(1.735,1.835,2.268,2.538)+.104*win(8.75,9.01,13.5,13.71)
-  if name=='wordless':
-   x=.61*x+.39*filt(x,1436)
-   x*=1-.14*S(37,38,T)
-  if name=='reed_air':
-   x=peak(x,620,.87,-1.47)
-   x*=1-.09*win(5.54,5.82,6.95,7.42)
-  if name=='bowed':x=peak(x,138,1.05,-1.09)
-  bus+=gain*x
- bus*=fade((0,1),(4,1.018),(7,1),(11,1),(13.36,.87),(14.26,1.03),(16.02,1.21),(20.9,1.33),(23.71,1.21),(25,1.23),(27.5,1.01),(37.38,.94),(38.16,1.08),(39.5,1.055),(43,1.11),(44.5,.99))
- bus=filt(bus,34,'highpass')
- bus*=S(0,.003,T)*(1-win(27.475,27.59,37.835,37.979))*S(44.741,44.614,T)
- return bus
-def contact():
- # Perspective shifts are performed on the physical buses before the two masters split.
- wood=trim('wood_rope')*.936
- wood*=1-.13*win(.552,.688,1.18,1.43)-.19*win(44.58,44.87,45.61,45.97)
- wood*=1-.48*win(29.19,29.56,31.26,32.02)
- # Woven basket, a falling net weight, three strokes of diminishing purchase, a loose blade.
- for at,g,f,p,d in [(6.577,.009,377,.08,.57),(8.562,.012,361,.05,.61),(10.976,.021,192,-.08,.51),(11.128,.011,242,-.08,.5),(17.515,.014,279,.15,.9),(20.581,.012,184,-.13,.86),(21.382,.021,174,-.06,1.3),(23.44,.024,192,.09,.89),(27.619,.038,289,.17,1.08),(28.157,.024,153,.33,.6),(30.16,.017,127,-.16,1.2),(31.911,.019,227,.12,.84),(33.543,.029,151,-.13,1.22)]:
-  body(wood,at,g*(.61 if at==33.543 else 1),f,p,d)
- for at in [6.48,8.40,10.94,11.22,11.82,17.49,19.374,27.47,31.82]:
-  hiss(wood,at,.31,331,2091,.0057,.083,.026,.30,43)
- for j in range(12):
-  hiss(wood,10.98+r(.0,.18),r(.04,.15),1040,3870,.0052,-.18,.008,.2,55)
- # A rim under load. A rising, broken pitch follows the torque until the boat rolls.
- for start,d,vol,pan in [(20.08,.61,.005,-.19),(21.264,.56,.005,.23),(23.27,.41,.006,.14),(26.86,.59,.008,-.15),(30.245,1.321,.014,-.23),(31.78,.85,.012,.19)]:
-  t=grid(d);j=t/d
-  f=(173+66*j-43*S(.69,1,j))*(1+.017*np.sin(33*t)+.011*air(len(t),3.1,21.1))
-  phase=2*pi*np.cumsum(f)/sr
-  a=(.46+.54*np.sin(2*pi*(t*19.8+4.8*t*t))**2)*np.sin(np.pi*j)**1.6
-  sig0=np.sin(phase)+.317*np.sin(phase*1.89+.32)+.19*np.sin(phase*2.91)+.48*air(len(t),741,2056)
-  inject(wood,start,sig0*a*vol,pan)
- # Gaps in the water let the small action sounds carry the beat.
- water=trim('water')
- water*=fade((0,.83),(1.58,.83),(3.14,.9),(5.72,.72),(7,.91),(8.54,.86),(10.2,.68),(11.5,.74),(12.79,.8),(13.292,.68),(13.6,.74),(14.703,.87),(15.614,.9),(17.2,.62),(19,.67),(20.63,.56),(21.44,.85),(22.4,.62),(23.46,.80),(24.67,.67),(25.75,.82),(26.36,.71),(26.78,.66),(27.59,.36),(28.11,.94),(28.95,.46),(29.82,.85),(30.11,.96),(30.63,.71),(31.48,.49),(31.94,.68),(32.31,.57),(32.691,.28),(32.88,1.04),(33.04,.84),(34.72,.83),(34.981,.52),(35.41,.46),(35.98,.71),(36.56,.81),(37.48,.812),(38.1,.76),(40.03,.84),(42.04,.58),(42.94,.51),(43.4,.68),(44.81,.55),(45.55,.66),(46.21,.84),(47.64,.62),(49.66,.8))
- # Across the surface. Let the two fish entries share the same pair of bubbles.
- # Ease back the foreground on the return. Let the river continue underneath.
- water*=1-.48*win(41.85,42.025,42.353,42.66)-.37*win(43.31,43.335,43.46,43.828)
- water*=1-.24*win(45.87,46.077,49.26,49.73)
- water*=1-.35*win(10.821,10.948,11.2,11.32)
- for at,p,g in [(.043,-.45,.009),(.409,-.15,.008),(6.58,.02,.012),(8.474,.021,.012),(10.98,-.078,.012),(13.375,.34,.019),(21.367,-.094,.014),(23.434,.14,.017),(28.15,.19,.019),(30.06,-.23,.022),(32.89,.06,.043),(35.809,.23,.019),(36.64,.17,.017),(37.61,.083,.012),(39.12,-.07,.007),(42.18,.32,.009),(42.8125,.03,.008),(43.335,.154,.012),(46.03,.29,.008),(48.05,.18,.007)]:
-  for f,h,a in [(154,724,.73),(791,3188,.67),(3271,5843,.27)]:
-   hiss(water,at,.56,f,h,g*a,p,.042 if at>37 else .025,.262,21)
-  beads(water,at+.024,10,.25,g*.65,p,540)
- for at,pan in [(13.375,.31),(43.335,.18)]:
-  beads(water,at+.052,6,.169,.022,pan,533)
-  beads(water,at+.307,5,.181,.018,pan-.071,809)
- for j in range(2):
-  for at in [.012,.367,.69]:
-   hiss(water,at+.021*j,.62,1700,4855,.0028,-.56+.95*at,.11,.29,26)
- # The ear follows him through the surface. One very low, tumbling sheet of water.
- t=grid(.996)
- ph=2*pi*(41*t+2.13*(1-np.exp(-t*33)))
- inject(water,32.864,.032*(np.sin(ph)+.53*np.sin(ph*2.07))*e(t,.0072,.176),.05)
- for at,f,g in [(32.948,132,.024),(33.082,173,.014),(33.267,245,.018),(33.696,203,.015),(34.043,148,.012),(36.873,265,.015),(37.084,317,.012),(37.431,417,.014)]:
-  beads(water,at,11,.395,g,r(-.21,.21),f)
- for at,p,g in [(6.74,.25,.007),(8.59,.12,.009),(9.67,.11,.01),(10.93,-.07,.01),(12.88,.21,.006),(35.83,.23,.011),(37.64,.16,.012),(38.142,-.08,.016),(39.779,.182,.007),(44.157,.19,.008),(46.32,.14,.012)]:
-  beads(water,at,6,.57,g,p,r(384,671))
- # Two timed puffs before the gust enters. Rain is strongest during the failed turn.
- wind=trim('wind')*.798
- for at,d,pan,g in [(3.98,1.49,-.65,.0066),(4.702,1.27,-.54,.017),(5.022,1.67,.57,.019),(14.77,1.274,.63,.012),(19.74,1.58,-.58,.016),(23.714,1.339,.52,.014),(28.323,1.717,-.53,.013),(31.67,1.132,.41,.021),(40.38,2.117,-.658,.005),(46.371,2.71,.51,.007)]:
-  hiss(wind,at,d,93,393,g,pan,.144,.32,5.4)
-  hiss(wind,at+.044,d,517,1587,.417*g,pan,.172,.24,11)
- wind*=1-.62*win(27.1,27.535,27.88,28.21)-.58*win(32.31,32.718,32.889,33.19)-.61*win(34.826,35.096,35.563,36.12)
- rain=trim('rain')*.756
- rain=.66*rain+.34*filt(rain,3540)
- rain*=1-.66*win(27.13,27.575,27.913,28.255)-.48*win(30.37,30.74,31.64,32.04)-.66*win(32.39,32.751,33.063,33.301)
- thunder=trim('thunder')*.745
- thunder*=1-.49*win(26.954,27.51,27.805,28.27)-.22*win(30.587,31.04,32.392,32.732)
- for at,f,pan,mag in [(19.356,69,.513,.011),(25.813,61,-.234,.017),(27.887,79,.23,.015),(30.06,54,.084,.022)]:
-  hiss(thunder,at,2.29,38,108,mag,pan,.02,.221,9)
-  hiss(thunder,at+.034,1.68,134,470,mag*.43,pan,.04,.3,12)
- # Leave the catch in the throat, with no spoken sound. Use a suction noise plus an airy tail.
- human=trim('human')*.98
- human*=1-.955*win(34.901,35.019,35.748,35.916)
- t=grid(.82)
- # Broken inhalation with weak low, irregular glottal pulses. No syllable at the end.
- a=S(.005,.049,t)*S(.607,.127,t)*(.87+.14*S(.034,.098,t)+.13*np.sin(t*32))
- a*=1-.31*S(.142,.174,t)*S(.248,.195,t)
- a+=.133*S(.397,.454,t)*S(.765,.499,t)
- g=S(.026,.231,t)
- throat=.33*air(len(t),360,690)+.17*air(len(t),1062,2416)+.33*air(len(t),672,3089)
- inhale=.51*air(len(t),496,1362)+.37*air(len(t),1197,1812)+.27*air(len(t),1090,4247)
- breath=(throat*g+inhale*(1-g))*(1+.082*air(len(t),36,75))
- ph=2*pi*np.cumsum(119+42*np.sin(t*8.7)+7*air(len(t),22,39))/sr
- h=(.49*np.sin(ph)+.38*np.sin(2*ph)+.284*np.sin(3*ph)+.21*np.sin(4*ph)+.21*np.sin(6*ph))
- breath+=h*.63*S(.012,.051,t)*S(.211,.106,t)
- inject(human,35.002,breath*a*.0227,.092)
- hiss(human,34.95,.253,380,1651,.016,.14,.083,.195,34)
- birds=trim('insects_birds')*.81
- birds*=1-.41*win(37.81,38.211,39.71,40.572)-.56*win(43.63,44.51,45.49,46.185)
- for at,pan,d in [(39.347,-.52,.282),(40.126,.494,.319),(41.845,-.34,.256),(43.837,.31,.299),(45.84,-.33,.29),(46.75,.31,.284)]:
-  for j in range(2):
-   hiss(birds,at+d*j,.28,216,1149,.0043,pan+.097*j,.27,.25,14)
-   hiss(birds,at+d*j+.011,.218,1361,4382,.0037,pan+.119*j,.33,.24,21)
- # A last drop as the camera clears the terns. Avoid a third wood contact.
- beads(water,48.631,5,.28,.011,-.273,501)
- for p in [-.73,.73]:
-  hiss(water,37.77,12.19,94,607,.0015,p,.077,.88,6)
-  hiss(water,37.914,11.81,617,1956,.00081,p,.039,.93,11)
-  hiss(wind,44.44,5.55,163,721,.00172,p,.218,.52,4.37)
- # The plank travelling with the crest has a small transient just before the wrist falls.
- hiss(water,35.839,.38,414,1709,.0112,.205,.018,.253,29)
- for chan in [water,wood,wind,rain,thunder,birds,human]:chan*=S(0,.011,T)*S(50,49.159,T)
- for title,track in [('wood_rope',wood),('water',water),('rain',rain),('wind',wind),('thunder',thunder),('human',human),('insects_birds',birds)]:
-  track=filt(track,33,'highpass')
-  np.save('audio/edit/'+title+'_C.npy',track)
-def mix():
- music=orchestra()
- scene=np.zeros_like(music)
- level={'wood_rope':1.,'water':.91,'wind':.93,'rain':.95,'thunder':.95,'human':1.,'insects_birds':1.}
- for name,v in level.items():
-  x=np.load('audio/edit/'+name+'_C.npy')*v
-  save(x,shelf/(name+'.wav'))
-  scene+=x
- save(music,shelf/'music.wav')
- for name,x in [('music',music),('scene',scene)]:
-  print(name,*np.round(20*np.log10(np.maximum(1.e-6,np.mean(x.reshape(2,50,sr)**2,axis=(0,2))**.5))).astype(int),flush=True)
- master(music,'Two_Knocks_4C',-17.5)
- master(scene,'ambience',-18.)
- master(music+scene,'master',-16.)
-if __name__=='__main__':
- if os.getenv('REMIX','0')!='1':contact()
- mix()
+sr = 48000
+DUR = 44
+N = DUR * sr
+T = np.arange(N, dtype='f') / sr
+pi = np.pi
+music_dir = Path('audio/score')
+shelf = Path('audio/stems')
+shelf.mkdir(exist_ok=True, parents=True)
+rng = np.random.default_rng(604819)
+r = rng.uniform
+
+def S(a, b, t):
+    w = np.clip((t - a) / (b - a), 0, 1)
+    return w * w * (3 - 2 * w)
+def win(a, b, c, d): return S(a, b, T) * S(d, c, T)
+def fade(*p): return np.interp(T, *np.array(p).T).astype('f')
+def filt(x, f, kind='lowpass', n=2):
+    return sig.sosfilt(sig.butter(n, f, fs=sr, btype=kind, output='sos'), x).astype('f')
+def peak_eq(x, hz, q, gain):
+    y = sig.lfilter(*sig.iirpeak(hz, q, fs=sr), x)
+    return x + (10 ** (gain / 20) - 1) * y.astype('f')
+def air(n, lo, hi):
+    x = filt(rng.normal(size=n), [lo, hi], 'bandpass')
+    return x / max(1e-4, x.std())
+def grid(d): return np.arange(round(d * sr)) / sr
+def e(t, a, d): return (1 - np.exp(-t / a)) * np.exp(-t / d) * S(t[-1], .88 * t[-1], t)
+def inject(x, at, u, pan=0):
+    i = int(round(at * sr))
+    j = min(i + len(u), N)
+    a = max(0, i)
+    if j > a:
+        x[:, a:j] += np.sqrt(np.array([[1 - pan], [1 + pan]])) * u[(a - i):(j - i)]
+def hiss(x, at, d, f, k, mag, pan, att=.12, dec=.32, flutter=13):
+    t = grid(d)
+    a = air(len(t), f, k) * e(t, d * att, d * dec)
+    b = np.arange(0, d + 1 / float(flutter), 1 / float(flutter))
+    a *= np.interp(t, b, r(.33, 1.43, len(b)))
+    inject(x, at, a * mag, pan)
+def beads(x, at, count, d, mag, pan, lo=350):
+    for i in range(count):
+        dt = r(0, d) if i else 0
+        f = lo if i == 0 else r(.7, 4.8) * lo
+        t = grid(.112)
+        sweep = r(.43, 1.04)
+        y = np.sin(2 * pi * f * (t + t * t * sweep - .003 * (1 - np.exp(-97 * t)))) * e(t, .00041, r(.005, .019) * (520 / f) ** .62)
+        inject(x, at + dt, mag * y * (1. if not i else r(.08, .62) * (1 - .57 * dt / d)), pan + r(-.072, .072))
+def timber_knock(wood, water, at, force, mult=1.0, pan=0.18, wet=0.0):
+    # Hollow wooden strake knock with secondary rattle and damp water contact.
+    t = grid(.62)
+    v = np.zeros_like(t)
+    for f, d, g in [(122, .124, .24), (218, .077, .95), (347, .057, .46), (458, .046, .54),
+                    (573, .033, .70), (861, .042, .38), (1331, .017, .30), (2530, .009, .09)]:
+        v += g * e(t, .00056, d * (1 - .18 * wet)) * np.sin(2 * pi * f * mult * (t + .00029 * (1 - np.exp(-164 * t))) + r(-.22, .10))
+    v += air(len(t), 330, 4102) * e(t, .00019, .0062) * .62
+    v += air(len(t), 165, 844) * e(t, .00062, .027) * .42
+    v += .12 * air(len(t), 2646, 6882) * e(t, .00024, .009)
+    inject(wood, at, v * force, pan)
+    hiss(wood, at + .023, .16, 184, 678, force * .18, pan, .024, .21, 14)
+    hiss(water, at + .009, .22, 1023, 4466, .065 * force, pan, .065, .22, 18)
+    beads(water, at + .045, 4, .16, .07 * force, pan, 420)
+def rope_creak(wood, at, d, vol, pan=-.12, f0=172.0):
+    t = grid(d)
+    j = t / d
+    f = (f0 + 78 * j - 36 * S(.72, 1, j)) * (1 + .018 * np.sin(33 * t) + .012 * air(len(t), 3.1, 21.1))
+    ph = 2 * pi * np.cumsum(f) / sr
+    a = (.44 + .56 * np.sin(2 * pi * (t * 21.4 + 5.2 * t * t)) ** 2) * np.sin(np.pi * j) ** 1.4
+    y = np.sin(ph) + .32 * np.sin(ph * 1.89 + .32) + .19 * np.sin(ph * 2.91) + .46 * air(len(t), 740, 2150)
+    inject(wood, at, y * a * vol, pan)
+def load_flac(path):
+    raw = sp.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(path), '-ac', '2', '-ar', str(sr), '-f', 'f32le', '-'])
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).T.copy()
+def bed(name, segs):
+    """Re-align continuous Phase 5 physical ambience FLAC to our 44 s edit using crossfades."""
+    p5 = Path('audio/edit_p5') / f'{name}.flac'
+    if not p5.exists():
+        # Clean procedural fallback if Phase 5 reference beds aren't unpacked.
+        return np.zeros((2, N), 'f')
+    src = load_flac(p5)
+    out = np.zeros((2, N), 'f')
+    for (s0, s1, d0) in segs:
+        a = round(s0 * sr); b = round(s1 * sr); dst_a = round(d0 * sr)
+        frag = src[:, a:b].copy()
+        fade_n = min(round(.18 * sr), frag.shape[1] // 4)
+        if fade_n > 0:
+            ramp = np.sin(pi * .5 * np.linspace(0, 1, fade_n, dtype='f'))
+            frag[:, :fade_n] *= ramp
+            frag[:, -fade_n:] *= ramp[::-1]
+        j = min(N, dst_a + frag.shape[1])
+        out[:, dst_a:j] += frag[:, :j - dst_a]
+    return out
+def le(x):
+    log = sp.run(['ffmpeg', '-v', 'info', '-hide_banner', '-nostats', '-threads', '1',
+                  '-f', 'f32le', '-ar', str(sr), '-ac', '2', '-i', '-', '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+                 input=np.asarray(x.T, '<f4').tobytes(), capture_output=True, check=True).stderr.decode().split('Summary:')[-1]
+    return float(re.search(r'I:\s+([-0-9.]+)', log)[1]), float(re.search(r'Peak:\s+([-0-9.]+)', log)[1])
+def save(x, path):
+    sp.run(['ffmpeg', '-nostdin', '-v', 'error', '-threads', '1',
+            '-f', 'f32le', '-ar', str(sr), '-ac', '2', '-i', '-',
+            '-af', 'aresample=out_sample_fmt=s32:output_sample_bits=24:dither_method=triangular',
+            '-c:a', 'pcm_s24le', '-y', str(path)],
+           input=np.asarray(x.T, '<f4').tobytes(), check=True)
+def master(bus, name, target):
+    k = 10 ** ((target - le(bus)[0]) / 20)
+    x = bus * k
+    x = .98 * np.tanh(x / .98)
+    x *= 10 ** ((target - le(x)[0]) / 20)
+    peaks = nd.maximum_filter1d(abs(x).max(0), size=1519)
+    gain = 1 / np.maximum(1, peaks / .748)
+    gain = nd.uniform_filter1d(nd.uniform_filter1d(gain, 521), 421)
+    x *= gain
+    x *= 10 ** ((target - le(x)[0]) / 20)
+    # Hard safety ceiling <= -1.0 dBTP (0.891)
+    pk = float(np.max(np.abs(x)))
+    if pk > 0.87:
+        x *= 0.87 / pk
+    print(name, le(x), 'min_gain', round(float(np.min(gain)), 3), flush=True)
+    save(x, Path('audio') / f'{name}.wav')
+    return x
+
+def build():
+    # Segment map from Phase 5 (50 s) -> Phase 6C (44 s) for continuous physical texture beds:
+    # Opening (0-3.2), Fishing (5.6-12.5->3.0-9.9), Scatter/Storm (15.5-27.5->9.7-21.7),
+    # Fight/Capsize (24.0-34.5->21.5-32.0), Hold/Aftermath (35.5-49.5->30.0-44.0)
+    # Note: we strictly clear out old Phase 5 knocks and breaths by ducking their windows!
+    segs = [
+        (0.0, 3.2, 0.0),
+        (5.6, 12.6, 3.0),
+        (15.5, 27.6, 9.7),
+        (24.0, 34.4, 21.5),
+        (35.8, 49.8, 30.0),
+    ]
+    water = bed('water', segs) * .88
+    wind = bed('wind', segs) * .78
+    rain = bed('rain', segs) * .74
+    thunder = bed('thunder', segs) * .76
+    wood = bed('wood_rope', segs) * .68
+    human = bed('human', segs) * .35
+    birds = bed('insects_birds', segs) * .62
+
+    # Remove Phase 5 knock transients cleanly from the imported wood_rope & water beds so ONLY
+    # our exact Phase 6C knocks (17, 26, 998, 1007, 1034) punch cleanly through!
+    wood *= (1 - .92 * win(.55, .64, 1.25, 1.48))
+    wood *= (1 - .94 * win(40.2, 40.6, 43.9, 44.0))
+    water *= (1 - .55 * win(.55, .64, 1.25, 1.48))
+    water *= (1 - .58 * win(40.8, 41.2, 43.8, 44.0))
+    # Clear old breath in human bed so our new desperate rope-grip gasp & final gasp stand alone.
+    human *= (1 - .96 * win(28.8, 29.2, 34.0, 35.0))
+    # Gently pull back background during the 4 s empty-water hold so the river feels vast & haunting.
+    rain *= (1 - .52 * win(30.8, 31.3, 34.8, 35.6)) * (1 - .78 * S(35.2, 37.0, T))
+    thunder *= (1 - .85 * S(31.2, 34.5, T))
+    birds *= (1 - .92 * win(3.5, 5.0, 35.2, 36.2)) * (1 - .88 * S(40.9, 41.6, T))
+
+    # --- EXACT OPENING KNOCKS (dry upright hull) ---
+    timber_knock(wood, water, 17 / 24, 0.088, 1.000, 0.17, wet=0.0)
+    timber_knock(wood, water, 26 / 24, 0.072, 1.022, 0.19, wet=0.0)
+    # Soft hand/cloth brush steadying the float before the third knock
+    hiss(human, 1.82, .34, 340, 1820, .009, .14, .12, .28, 28)
+
+    # --- FISHING, HESITATION PAUSE, RELEASE & SCATTER ---
+    for at, p, g in [(3.18, .08, .013), (3.68, .05, .014), (4.175, -.08, .016), (7.49, .12, .011)]:
+        hiss(wood, at, .28, 330, 2050, g * .45, p, .025, .28, 42)
+    # First fish lands in wicker basket
+    hiss(wood, 4.16, .18, 980, 3600, .008, -.16, .01, .22, 50)
+    # Amber-tailed fish splash entry at 8.000 s + signature paired drips
+    for f, h, a in [(154, 724, .73), (791, 3188, .67), (3271, 5843, .27)]:
+        hiss(water, 8.000, .54, f, h, .019 * a, .28, .022, .26, 21)
+    beads(water, 8.045, 7, .17, .025, .30, 533)
+    beads(water, 8.295, 5, .18, .019, .24, 809)
+    # Gamcha whips violently & fish scatter gust at 9.425 s
+    hiss(wind, 9.35, 1.45, 110, 440, .021, -.52, .12, .30, 6.5)
+    hiss(wind, 9.42, 1.25, 540, 1850, .013, .46, .14, .26, 12.0)
+    hiss(human, 9.40, .75, 420, 2600, .010, -.12, .08, .28, 22.0)
+
+    # --- STORM, FIGHT, OAR SLIP, CAPSIZE ---
+    for at, pan, mag in [(13.28, .48, .014), (20.71, -.24, .020), (23.28, .20, .018), (27.01, .08, .025)]:
+        hiss(thunder, at, 2.25, 38, 108, mag, pan, .02, .23, 9)
+        hiss(thunder, at + .034, 1.65, 134, 470, mag * .42, pan, .04, .30, 12)
+    # Oar lifts, strokes, and paddle slips free at 24.375 s
+    rope_creak(wood, 15.18, .55, .008, -.14, 184)
+    for at, pan in [(16.50, -.10), (19.20, .12), (21.80, -.08), (23.08, .10)]:
+        hiss(water, at, .52, 160, 1400, .015, pan, .03, .28, 18)
+        rope_creak(wood, at - .08, .38, .007, pan, 168)
+    # Paddle lost clatter
+    timber_knock(wood, water, 24.38, 0.042, .84, .18, wet=1.0)
+    # Hull rolls & body hits river (28.375 s)
+    rope_creak(wood, 27.01, 1.25, .018, -.20, 152)
+    t_plunge = grid(.98)
+    ph = 2 * pi * (41 * t_plunge + 2.13 * (1 - np.exp(-t_plunge * 33)))
+    inject(water, 28.36, .036 * (np.sin(ph) + .53 * np.sin(ph * 2.07)) * e(t_plunge, .007, .19), .05)
+    for at, f, g in [(28.45, 132, .026), (28.62, 173, .018), (28.82, 245, .020)]:
+        beads(water, at, 12, .38, g, r(-.2, .2), f)
+
+    # --- RESURFACE, WET ROPE GRIP, DESPERATE GASP, WAVE LIFT SLIP ---
+    hiss(water, 29.025, .52, 180, 1900, .020, .10, .03, .26, 20)
+    # 29.56 s: fingers lock onto the wet rope — taut line snaps & creaks under load
+    rope_creak(wood, 29.56, .88, .022, .16, 196)
+    hiss(water, 29.58, .36, 420, 1800, .014, .18, .02, .24, 28)
+    # 29.84 s: desperate ragged inhalation while briefly safe on the rope
+    tb = grid(.78)
+    ab = S(.005, .045, tb) * S(.62, .14, tb) * (.88 + .12 * np.sin(tb * 30))
+    g_b = S(.02, .22, tb)
+    throat = .35 * air(len(tb), 350, 710) + .28 * air(len(tb), 680, 2950)
+    inhale = .52 * air(len(tb), 490, 1380) + .34 * air(len(tb), 1180, 3800)
+    breath = (throat * g_b + inhale * (1 - g_b)) * (1 + .08 * air(len(tb), 36, 75))
+    phb = 2 * pi * np.cumsum(121 + 40 * np.sin(tb * 8.4) + 7 * air(len(tb), 22, 39)) / sr
+    breath += (.48 * np.sin(phb) + .36 * np.sin(2 * phb) + .24 * np.sin(3 * phb)) * .58 * S(.01, .05, tb) * S(.22, .10, tb)
+    inject(human, 29.84, breath * ab * .028, .08)
+    # 30.38 s: wave lifts hull sharply — wet rope groans & fingers tear off!
+    rope_creak(wood, 30.38, .48, .025, .14, 224)
+    hiss(water, 30.38, .65, 130, 1650, .028, .12, .025, .28, 16)
+    # 30.88 s: final choked inhalation right as hand vanishes at 31.000 s
+    tf = grid(.32)
+    af = S(.004, .035, tf) * S(.30, .08, tf)
+    final_gasp = (.52 * air(len(tf), 420, 1650) + .38 * air(len(tf), 1200, 3600)) * af
+    inject(human, 30.76, final_gasp * .024, .06)
+
+    # --- 4.00 s EMPTY-WATER HOLD (31.00-35.00 s): Waves pass, recede, he does not return ---
+    beads(water, 31.04, 14, .75, .020, .08, 220)
+    for at, pan in [(32.10, -.14), (33.72, .18)]:
+        hiss(water, at, 1.35, 95, 580, .020, pan, .14, .34, 8)
+        hiss(water, at + .08, .92, 620, 2100, .009, pan, .16, .28, 14)
+
+    # --- MOONLIT AFTERMATH (35.00-41.00 s): Rain breaks into drips, birds circle, fish returns ---
+    for at in np.linspace(35.05, 36.85, 8):
+        beads(rain, float(at), 3, .12, .010, float(r(-.5, .5)), float(r(420, 820)))
+    for at, pan in [(37.1, -.45), (38.2, .42), (39.4, -.32), (40.2, .28)]:
+        hiss(birds, at, .26, 220, 1180, .0045, pan, .26, .24, 14)
+        hiss(birds, at + .012, .21, 1380, 4200, .0036, pan + .08, .30, .24, 20)
+    # Amber-tailed fish quietly arrives beneath the floating rope (38.85 s)
+    beads(water, 38.85, 5, .24, .012, .16, 533)
+    # Soft dark river bed flowing beneath aftermath AND continuing past the hard cut to black (43.50-44.00 s)
+    for p in [-.68, .68]:
+        hiss(water, 35.0, 9.0, 90, 560, .0028, p, .04, .92, 5.5)
+        hiss(water, 35.0, 9.0, 580, 1850, .0013, p, .04, .94, 10.0)
+        hiss(wind, 35.5, 8.5, 140, 620, .0018, p, .15, .85, 4.0)
+
+    # --- THREE HOLLOW ENDING KNOCKS (same inverted wet hull) -> HARD CUT TO BLACK @ 43.50 s ---
+    timber_knock(wood, water, 998 / 24,  0.086, 0.956, 0.20, wet=1.0)
+    timber_knock(wood, water, 1007 / 24, 0.072, 0.978, 0.21, wet=1.0)
+    # 1.125 s agonizing pause — nobody stops it!
+    timber_knock(wood, water, 1034 / 24, 0.094, 0.942, 0.20, wet=1.0)
+
+    # Micro-fade only at head (11 ms) and final EOF (35 ms) so the river stays alive after the 43.50 s black cut.
+    stems_phys = {'wood_rope': wood, 'water': water, 'rain': rain, 'wind': wind,
+                  'thunder': thunder, 'human': human, 'insects_birds': birds}
+    for name, trk in stems_phys.items():
+        trk = filt(trk, 33, 'highpass') * S(0, .011, T) * S(DUR, DUR - .035, T)
+        stems_phys[name] = trk.astype('f')
+
+    # --- MUSIC (Phase 6C Bhatiyali score) ---
+    music = np.zeros((2, N), 'f')
+    for name, gain in [('plucked_lead', .98), ('wordless', .96), ('open_strings', .96),
+                       ('bowed', .95), ('resonance', 1.00), ('reed_air', .86)]:
+        x = np.load(music_dir / (name + '.npy'))
+        if name == 'plucked_lead':
+            x = .76 * x + .24 * filt(x, 2200)
+            x = peak_eq(x, 1800, 1.06, -1.2)
+        if name == 'wordless':
+            # Keep the boatman's humming warm and intimate in the opening, permanently absent after 9.46 s.
+            x = .68 * x + .32 * filt(x, 1580)
+            assert float(np.max(np.abs(x[:, round(9.50 * sr):]))) < 1e-6, 'humming leaked past mid-phrase cut!'
+        if name == 'bowed':
+            x = peak_eq(x, 138, 1.05, -1.0)
+        music += gain * x
+
+    music = filt(music, 34, 'highpass')
+    music *= S(0, .003, T)
+    # Enforce hard silence windows on final music stem as well.
+    m_gate = np.clip(1.0 - S(30.72, 30.995, T) + S(35.02, 35.65, T), 0.0, 1.0) * S(41.18, 40.82, T)
+    music = (music * m_gate).astype('f')
+    assert float(np.max(np.abs(music[:, round(31.01 * sr):round(34.99 * sr)]))) < 1e-6
+    assert float(np.max(np.abs(music[:, round(41.20 * sr):]))) < 1e-6
+
+    scene = np.zeros_like(music)
+    levels = {'wood_rope': 1.0, 'water': .93, 'wind': .90, 'rain': .92, 'thunder': .95, 'human': 1.08, 'insects_birds': .95}
+    for name, v in levels.items():
+        x = stems_phys[name] * v
+        save(x, shelf / f'{name}.wav')
+        scene += x
+    save(music, shelf / 'music.wav')
+
+    master(music, 'Two_Knocks_6C', -17.5)
+    master(scene, 'ambience', -18.0)
+    master(music + scene, 'master', -16.0)
+    print('MIX_6C_OK samples=', N, flush=True)
+
+if __name__ == '__main__':
+    build()

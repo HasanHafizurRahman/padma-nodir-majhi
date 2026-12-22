@@ -6,7 +6,28 @@ At night a wooden net float knocks twice against a dingi. The fisherman reaches 
 
 This is a 50-second animated film about a fisherman on the Meghna. It has 1,200 frames at 24 fps, with independently composed 1920 × 1080 and 1080 × 1920 camera paths. Both share the same clock and sound. Each version has a scored mix and a music-free mix. All picture, music, voice textures and effects are procedural.
 
-## The fisherman and the river
+## Phase 6 · Emotional Direction (44 s Single-Night Cut)
+
+Phase 6 rebuilds the pacing, disappearance choreography, lighting continuity, wildlife motion, and personalized Bhatiyali soundtrack across 44.0 seconds (1,056 frames at 24 fps) — removing dawn completely so the entire film stays inside one dark indigo night.
+
+| Screen time | Picture | Sound |
+| --- | --- | --- |
+| 00:00–00:03.00 | Tight elevated tracking on a struggling moonlit glint beside the bow net. Two knocks on the float; his hand steadies it. | Lonely plucked strings & the fisherman's imperfect Bhatiyali humming begin immediately; two wooden knocks (`f17`, `f26`). |
+| 00:03.00–00:04.08 | Net hauled clear; droplets catch lantern light. | Humming follows the rhythm of his work with a breath pause. |
+| 00:04.08–00:10.50 | Catch, **hesitation pause above the basket**, gentle release of the amber-tailed fish (`00:08.00`), brief return turn toward his hand, then shoal scatters as his gamcha whips in the first gust. | Delicate bamboo flute completes his melody through the release; paired drips (`00:08.00`); **humming cuts off mid-phrase at `00:09.425`**. |
+| 00:10.50–00:16.00 | Kalbaishakhi storm wall looms; lightning behind the rain. | Deep bowed strings & lower unfinished plucked call — no humming returns. |
+| 00:16.00–00:25.75 | Fighting the broad channel; oar strokes and brief control; paddle slips free (`00:24.375`). | Strained low flute, timber creaks, thunder; music drops away as the grip slips. |
+| 00:25.75–00:29.00 | White water, capsize, lantern extinguished (`00:28.17`), plunge (`00:28.375`). | Hull groan, heavy plunge displacement & tumbling bubbles. |
+| 00:29.00–00:31.00 | Resurfaces, **grips the wet rope** (line snaps taut), desperate breath, wave lifts hull (`00:30.38`), fingers open and disappear (`00:31.00`). | Taut rope creak, ragged inhalation, wave roar, final choked gasp. |
+| 00:31.00–00:35.00 | **4.00 s held overhead composition** on empty churning water as two swells roll through (`f744–839`). | **Total musical silence** — river & passing swells only. |
+| 00:35.00–00:41.00 | **No dawn:** match-cut moonlit inverted keel, retreating storm clouds, silver moonlight, low circling terns, irregular fish pods, and the **amber-tailed fish returning to wait beneath the floating rope**. | Opening plucked melody returns very quietly — **the fisherman's humming is permanently missing**. |
+| 00:41.00–00:44.00 | Opening-echo close-up on the bobbing float: *Knock (`f998`). Knock (`f1007`). Pause. **Third knock (`f1034`).*** Hard cut to black (`f1044` / `00:43.50`). | Three hollow wet-timber knocks; musical silence; the **river continues flowing** past the black cut. |
+
+Phase 6 deliverables live in `delivery/The_River_Remains_6C_{Landscape,Portrait}{,_ASMR}.mp4`, with the isolated 44 s score in `audio/Two_Knocks_6C.wav` and 24-bit lossless 48 kHz FLAC print masters + 8 synchronized stems (2,112,000 samples each) in `listening/`.
+
+---
+
+## The fisherman and the river (Phase 5 notes)
 
 The fisherman balances on the balls of his feet and draws the net over the gunwale. He keeps the first fish. Watch his wrists as he cups the smaller one and sends it back to the river. Its amber tail makes it possible to recognise it at dawn. The camera stays outside the dingi throughout.
 

@@ -12,9 +12,13 @@
 *.tmp.mp4
 return.mp4
 
-# Regenerable audio intermediates (keep audio/Two_Knocks_4C.wav and listening/*.flac)
+# Regenerable audio intermediates (keep audio/Two_Knocks_6C.wav and listening/*.flac)
 /audio/stems/
 /audio/score/
+/audio/edit/
+/audio/edit_p5/
+/audio/orchestra.npy
+/audio/demo.wav
 /audio/master.wav
 /audio/ambience.wav
 /audio/master.m4a

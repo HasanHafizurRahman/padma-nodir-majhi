@@ -5,7 +5,7 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(Path(__file__).resolve().parent)
 def check(name):
- p='delivery/The_River_Remains_5_'+name+'.mp4'
+ p='delivery/The_River_Remains_6C_'+name+'.mp4'
  v,a=json.loads(sp.check_output(f'ffprobe -loglevel error -show_streams -of json {p}'.split()))['streams']
  with open(p,'rb') as f: data=f.read(700000)
  assert 0<data.index(b'moov')<data.index(b'mdat')
@@ -26,14 +26,16 @@ def check(name):
  delta=[np.mean(abs(image[i].astype(np.int16)-image[i-1])) for i in range(1,1056)]
  # A small monochrome sample can round two different images to black during a fade.
  # Check every ambiguous pair at native size, including both chroma planes.
- same_proxy=[i+1 for i,d in enumerate(delta) if d==0]
+ # Frames 1044..1055 are the intentional hard cut to pure studio black (43.50-44.00 s).
+ same_proxy=[i+1 for i,d in enumerate(delta) if d==0 and i+1<1044]
  result['pairs_checked_at_native_size']=same_proxy
  for i in same_proxy:
   pix=sp.check_output(f'ffmpeg -xerror -v error -threads 2 -ss {(i-1)/24:.9f} -i {p} -filter_threads 1 -an -frames:v 2 -pix_fmt yuv420p -f rawvideo -'.split())
   size=v['width']*v['height']*3//2
   assert len(pix)==size*2 and pix[:size]!=pix[size:], (name,i)
  result['repeated_frames']=0
- assert np.mean(image[-1])<1
+ assert np.mean(image[1044:])<1
+ result['black_tail_mean']=round(float(np.mean(image[1044:])),4)
  result['last_frame_mean']=round(float(np.mean(image[-1])),4)
  result['largest_transitions']=sorted(int(k+1) for k in np.argsort(-np.array(delta))[:12])
  result['decoded_proxy']=hashlib.sha256(raw).hexdigest()
